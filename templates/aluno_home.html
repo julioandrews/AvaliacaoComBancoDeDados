@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="aluno-home-header">
+    <div class="user-info">
+        <h1>👨‍🎓 Área do Aluno</h1>
+        <div class="user-details">
+            <h2>{{ aluno.nome }}</h2>
+            <p>CPF: {{ aluno.cpf }} | Turma: {{ aluno.turma }} | Semestre: {{ aluno.semestre }}</p>
+        </div>
+    </div>
+    <a href="{% url 'logout' %}" class="btn btn-outline">Sair</a>
+</div>
+
+<div class="dashboard-cards">
+    <!-- Card: Matricular em Disciplinas -->
+    <div class="feature-card">
+        <div class="card-icon">📚</div>
+        <h3>Matrícula em Disciplinas</h3>
+        <p>Faça sua matrícula nas disciplinas disponíveis</p>
+        <a href="{% url 'gerenciar_matriculas' %}" class="btn btn-primary">Gerenciar Matrículas</a>
+    </div>
+
+    <!-- Card: Realizar Provas -->
+    <div class="feature-card">
+        <div class="card-icon">📝</div>
+        <h3>Realizar Avaliações</h3>
+        <p>Realize as avaliações das disciplinas matriculadas</p>
+        <a href="{% url 'provas_disponiveis' %}" class="btn btn-primary">Ver Provas Disponíveis</a>
+    </div>
+
+    <!-- Card: Histórico -->
+    <div class="feature-card">
+        <div class="card-icon">📊</div>
+        <h3>Meu Histórico</h3>
+        <p>Consulte suas notas e desempenho nas avaliações</p>
+        <a href="{% url 'historico_aluno' %}" class="btn btn-primary">Ver Histórico</a>
+    </div>
+</div>
+
+<!-- Seção: Disciplinas Matriculadas -->
+<div class="section">
+    <h3>📚 Disciplinas Matriculadas</h3>
+    {% if disciplinas_cursando %}
+    <div class="disciplinas-grid">
+        {% for matricula in disciplinas_cursando %}
+        <div class="disciplina-card">
+            <h4>{{ matricula.disciplina.nome }}</h4>
+            <p>Professor: {{ matricula.disciplina.professor.nome }}</p>
+            <p>{{ matricula.disciplina.descricao }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Você não está matriculado em nenhuma disciplina.</p>
+        <a href="{% url 'gerenciar_matriculas' %}" class="btn btn-primary">Fazer Matrícula</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Seção: Provas Realizadas -->
+<div class="section">
+    <h3>📝 Provas Realizadas</h3>
+    {% if provas_feitas %}
+    <div class="provas-grid">
+        {% for prova in provas_feitas %}
+        <div class="prova-card">
+            <h4>{{ prova.avaliacao.descricao }}</h4>
+            <p>Disciplina: {{ prova.avaliacao.disciplina.nome }}</p>
+            <p>Nota: <strong>{{ prova.nota_final }}</strong></p>
+            <p>Data: {{ prova.avaliacao.data }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Você ainda não realizou nenhuma prova.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.aluno-home-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.user-info h1 {
+    margin: 0;
+    color: #333;
+}
+
+.user-details h2 {
+    margin: 0.5rem 0 0.25rem 0;
+    color: #007bff;
+}
+
+.user-details p {
+    margin: 0;
+    color: #666;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.feature-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    text-align: center;
+    border-top: 4px solid #007bff;
+}
+
+.card-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+    margin: 0 0 1rem 0;
+    color: #333;
+}
+
+.feature-card p {
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+.section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+}
+
+.section h3 {
+    margin: 0 0 1rem 0;
+    color: #333;
+}
+
+.disciplinas-grid, .provas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+}
+
+.disciplina-card, .prova-card {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 6px;
+    border-left: 4px solid #28a745;
+}
+
+.disciplina-card h4, .prova-card h4 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+}
+
+.disciplina-card p, .prova-card p {
+    margin: 0.25rem 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.btn-outline {
+    background: white;
+    color: #007bff;
+    border: 2px solid #007bff;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.btn-outline:hover {
+    background: #007bff;
+    color: white;
+}
+</style>
+{% endblock %}

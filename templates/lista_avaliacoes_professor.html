@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 Minhas Avaliações</h1>
+    <p>Professor: {{ professor.nome }}</p>
+</div>
+
+<div class="dashboard-actions">
+    <a href="{% url 'cadastrar_avaliacao' %}" class="btn btn-success">➕ Criar Nova Avaliação</a>
+</div>
+
+{% if avaliacoes_com_stats %}
+<div class="avaliacoes-grid">
+    {% for item in avaliacoes_com_stats %}
+    {% with avaliacao=item.avaliacao %}
+    <div class="avaliacao-card">
+        <div class="avaliacao-header">
+            <h3>{{ avaliacao.descricao }}</h3>
+            <span class="valor-total">{{ avaliacao.valor_total }} pontos</span>
+        </div>
+        
+        <div class="avaliacao-info">
+            <p><strong>Disciplina:</strong> {{ avaliacao.disciplina.nome }}</p>
+            <p><strong>Data:</strong> {{ avaliacao.data }}</p>
+            <p><strong>Horário:</strong> {{ avaliacao.horario }}</p>
+            
+            <!-- Estatísticas da avaliação -->
+            <div class="avaliacao-stats">
+                <span class="stat">Provas: {{ item.total_provas }}</span>
+                <span class="stat">Corrigidas: {{ item.provas_corrigidas }}</span>
+                {% if item.provas_corrigidas > 0 %}
+                    <span class="stat">Média: {{ item.media }}</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="avaliacao-actions">
+            <a href="{% url 'detalhes_avaliacao' avaliacao.cod %}" class="btn btn-primary">Ver Detalhes</a>
+            <a href="{% url 'provas_para_corrigir' %}" class="btn btn-secondary">Corrigir Provas</a>
+        </div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>📝 Nenhuma avaliação criada</h3>
+    <p>Você ainda não criou nenhuma avaliação.</p>
+    <a href="{% url 'cadastrar_avaliacao' %}" class="btn btn-primary">Criar Primeira Avaliação</a>
+</div>
+{% endif %}
+
+<div class="navigation-actions">
+    <a href="{% url 'professor_home' %}" class="btn btn-primary">← Voltar para Minha Área</a>
+</div>
+
+<style>
+.page-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.dashboard-actions {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.avaliacoes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.avaliacao-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-left: 4px solid #007bff;
+}
+
+.avaliacao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.avaliacao-header h3 {
+    margin: 0;
+    color: #333;
+    flex: 1;
+}
+
+.valor-total {
+    background: #28a745;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.avaliacao-info {
+    margin-bottom: 1.5rem;
+}
+
+.avaliacao-info p {
+    margin: 0.5rem 0;
+    color: #666;
+}
+
+.avaliacao-stats {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.stat {
+    background: #f8f9fa;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.avaliacao-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.navigation-actions {
+    text-align: center;
+}
+</style>
+{% endblock %}

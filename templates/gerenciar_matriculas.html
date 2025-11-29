@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📚 Gerenciar Matrículas</h1>
+    <p>Aluno: {{ aluno.nome }} | Turma: {{ aluno.turma }}</p>
+</div>
+
+<div class="layout-grid">
+    <!-- Disciplinas Matriculadas -->
+    <div class="section">
+        <h2>✅ Minhas Matrículas</h2>
+        
+        {% if matriculas %}
+        <div class="matriculas-grid">
+            {% for matricula in matriculas %}
+            <div class="matricula-card">
+                <div class="matricula-info">
+                    <h3>{{ matricula.disciplina.nome }}</h3>
+                    <p><strong>Professor:</strong> {{ matricula.disciplina.professor.nome }}</p>
+                    <p>{{ matricula.disciplina.descricao }}</p>
+                </div>
+                <form method="post" style="margin: 0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="matricula_id" value="{{ matricula.id }}">
+                    <button type="submit" name="remover_matricula" class="btn btn-danger btn-sm">
+                        Cancelar Matrícula
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>Você não está matriculado em nenhuma disciplina.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Disciplinas Disponíveis -->
+    <div class="section">
+        <h2>🎯 Disciplinas Disponíveis</h2>
+        
+        {% if disciplinas_disponiveis %}
+        <div class="disciplinas-grid">
+            {% for disciplina in disciplinas_disponiveis %}
+            <div class="disciplina-card">
+                <div class="disciplina-info">
+                    <h3>{{ disciplina.nome }}</h3>
+                    <p><strong>Professor:</strong> {{ disciplina.professor.nome }}</p>
+                    <p>{{ disciplina.descricao }}</p>
+                </div>
+                <form method="post" style="margin: 0;">
+                    {% csrf_token %}
+                    <input type="hidden" name="disciplina_id" value="{{ disciplina.cod }}">
+                    <button type="submit" name="adicionar_disciplina" class="btn btn-success btn-sm">
+                        Fazer Matrícula
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>Não há disciplinas disponíveis para matrícula no momento.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="navigation-actions">
+    <a href="{% url 'aluno_home' %}" class="btn btn-primary">← Voltar para Minha Área</a>
+</div>
+
+<style>
+.page-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.page-header h1 {
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+.layout-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.section h2 {
+    margin: 0 0 1rem 0;
+    color: #333;
+    border-bottom: 2px solid #f8f9fa;
+    padding-bottom: 0.5rem;
+}
+
+.matriculas-grid, .disciplinas-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.matricula-card, .disciplina-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 4px solid #28a745;
+}
+
+.matricula-info h3, .disciplina-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+}
+
+.matricula-info p, .disciplina-info p {
+    margin: 0.25rem 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.navigation-actions {
+    text-align: center;
+    margin-top: 2rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    color: #666;
+}
+
+@media (max-width: 768px) {
+    .layout-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .matricula-card, .disciplina-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
+</style>
+{% endblock %}

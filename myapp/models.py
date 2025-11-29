@@ -37,21 +37,21 @@ class Questao(models.Model):
     cod = models.AutoField(primary_key=True)
     tipo = models.CharField(max_length=10, choices=TIPO_CHOICES)
     pergunta = models.CharField(max_length=300)
+    
+    # Campos para ambos os tipos
+    resposta_certa = models.CharField(max_length=1, null=True, blank=True)
+    resposta_esperada = models.CharField(max_length=300, null=True, blank=True)
 
     def __str__(self):
         return f"Questão {self.cod}: {self.pergunta[:50]}..."
 
-class QuestaoObjetiva(Questao):
-    resposta_certa = models.CharField(max_length=1)
-
-    class Meta:
-        db_table = 'myapp_q_objetiva'
-
-class QuestaoDescritiva(Questao):
-    resposta_esperada = models.CharField(max_length=300)
-
-    class Meta:
-        db_table = 'myapp_q_descritiva'
+    @property
+    def is_objetiva(self):
+        return self.tipo == 'OBJETIVA'
+    
+    @property 
+    def is_descritiva(self):
+        return self.tipo == 'DESCRITIVA'
 
 class Opcao(models.Model):
     questao = models.ForeignKey(Questao, on_delete=models.CASCADE)
@@ -91,8 +91,9 @@ class AlunoCursaDisciplina(models.Model):
 class ProvaFeita(models.Model):
     aluno = models.ForeignKey(Aluno, on_delete=models.CASCADE)
     avaliacao = models.ForeignKey(Avaliacao, on_delete=models.CASCADE)
-    nota_final = models.DecimalField(max_digits=4, decimal_places=2, default=0)
-
+    nota_final = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    # pra mostrar melhor qual foi corrigida
+    corrigida = models.BooleanField(default=False)
     class Meta:
         unique_together = ['aluno', 'avaliacao']
 

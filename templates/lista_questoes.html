@@ -1,29 +1,302 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>Lista de Questões</h1>
-<a href="{% url 'cadastrar_questao' %}" class="btn">Cadastrar Nova Questão</a>
+<div class="header-with-actions">
+    <h1>Lista de questoes</h1>
+    <a href="{% url 'cadastrar_questao' %}" class="btn btn-primary">Cadastrar Nova Questão</a>
+</div>
 
-{% for questao in questoes %}
-<div class="card">
-    <h3>Questão {{ questao.cod }} ({{ questao.get_tipo_display }})</h3>
-    <p><strong>Pergunta:</strong> {{ questao.pergunta }}</p>
-    
-    {% if questao.tipo == 'OBJETIVA' %}
-        <p><strong>Resposta Correta:</strong> {{ questao.questaoobjetiva.resposta_certa }}</p>
-        <p><strong>Opções:</strong></p>
-        <ul>
-            {% for opcao in questao.opcao_set.all %}
-            <li>{{ opcao.letra }}) {{ opcao.opcao_texto }}</li>
-            {% endfor %}
-        </ul>
-    {% else %}
-        <p><strong>Resposta Esperada:</strong> {{ questao.questaodescritiva.resposta_esperada }}</p>
-    {% endif %}
+<!-- Filtros por tipo -->
+<div class="filter-section">
+    <h3>Filtrar por Tipo:</h3>
+    <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="all">Todas</button>
+        <button class="filter-btn" data-filter="OBJETIVA">Objetivas</button>
+        <button class="filter-btn" data-filter="DESCRITIVA">Descritivas</button>
+    </div>
 </div>
-{% empty %}
-<div class="card">
-    <p>Nenhuma questão cadastrada.</p>
+
+<!-- Estatísticas -->
+<div class="stats-cards">
+    <div class="stat-card">
+        <h3>Total</h3>
+        <p class="stat-number">{{ questoes|length }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Objetivas</h3>
+        <p class="stat-number">{{ questoes_objetivas|length }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Descritivas</h3>
+        <p class="stat-number">{{ questoes_descritivas|length }}</p>
+    </div>
 </div>
-{% endfor %}
+
+<!-- Lista de questoes -->
+<div class="questions-container">
+    {% for questao in questoes %}
+    <div class="question-card" data-type="{{ questao.tipo }}">
+        <!-- Cabeçalho com tipo e badge -->
+        <div class="question-header">
+            <div class="question-info">
+                <h3>Questão {{ questao.cod }}</h3>
+                <span class="badge {% if questao.tipo == 'OBJETIVA' %}badge-objective{% else %}badge-descriptive{% endif %}">
+                    {{ questao.get_tipo_display }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Preview da Questão -->
+        <div class="question-preview">
+            <div class="question-text">
+                <strong>Pergunta:</strong>
+                <p>{{ questao.pergunta }}</p>
+            </div>
+
+            <!-- Conteúdo específico por tipo -->
+            {% if questao.tipo == 'OBJETIVA' %}
+            <div class="objective-content">
+                <div class="correct-answer">
+                    <strong>Resposta Correta:</strong>
+                    <span class="correct-letter">
+                        {% if questao.resposta_certa %}
+                            {{ questao.resposta_certa }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </span>
+                </div>
+                
+                {% if questao.opcao_set.all %}
+                <div class="options-list">
+                    <strong>Opções:</strong>
+                    <div class="options-grid">
+                        {% for opcao in questao.opcao_set.all %}
+                        <div class="option-item {% if questao.resposta_certa and opcao.letra == questao.resposta_certa %}correct-option{% endif %}">
+                            <span class="option-letter">{{ opcao.letra }})</span>
+                            <span class="option-text">{{ opcao.opcao_texto }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <p class="no-options">Nenhuma opção cadastrada</p>
+                {% endif %}
+            </div>
+
+            {% else %}
+            <div class="descriptive-content">
+                <div class="expected-answer">
+                    <strong>Resposta Esperada:</strong>
+                    <div class="answer-text">
+                        {% if questao.resposta_esperada %}
+                            {{ questao.resposta_esperada }}
+                        {% else %}
+                            Resposta não disponível
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h3>Nenhuma questão cadastrada</h3>
+        <p>Comece cadastrando sua primeira questão!</p>
+        <a href="{% url 'cadastrar_questao' %}" class="btn btn-primary">Cadastrar Primeira Questão</a>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+/* Estilos para a lista de questoes */
+.header-with-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.filter-section {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.filter-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid #007bff;
+    background: white;
+    color: #007bff;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.filter-btn.active {
+    background: #007bff;
+    color: white;
+}
+
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #007bff;
+    margin: 0;
+}
+
+.question-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-left: 4px solid #007bff;
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.question-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.badge-objective {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.badge-descriptive {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.question-preview {
+    border-top: 1px solid #eee;
+    padding-top: 1rem;
+}
+
+.objective-content, .descriptive-content {
+    margin-top: 1rem;
+}
+
+.correct-answer {
+    margin-bottom: 1rem;
+}
+
+.correct-letter {
+    background: #4caf50;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-weight: bold;
+}
+
+.options-grid {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.option-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.option-item.correct-option {
+    background: #e8f5e8;
+    border-color: #4caf50;
+}
+
+.option-letter {
+    font-weight: bold;
+    min-width: 20px;
+}
+
+.answer-text {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 4px;
+    margin-top: 0.5rem;
+    border-left: 3px solid #007bff;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Esconder questoes baseado no filtro */
+.question-card.hidden {
+    display: none;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const questionCards = document.querySelectorAll('.question-card');
+
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Ativar botão clicado
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+
+            const filter = this.dataset.filter;
+
+            // Filtrar questoes
+            questionCards.forEach(card => {
+                if (filter === 'all' || card.dataset.type === filter) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        });
+    });
+});
+</script>
 {% endblock %}

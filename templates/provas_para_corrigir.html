@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>✏️ Provas para Corrigir</h1>
+    <p>Professor: {{ professor.nome }}</p>
+</div>
+
+<!-- Provas Pendentes -->
+<div class="section">
+    <h2>⏳ Provas Pendentes de Correção</h2>
+    
+    {% if provas_para_corrigir %}
+    <div class="provas-grid">
+        {% for prova in provas_para_corrigir %}
+        <div class="prova-card pendente">
+            <div class="prova-header">
+                <h3>{{ prova.avaliacao.descricao }}</h3>
+                <span class="status-badge pendente">Pendente</span>
+            </div>
+            
+            <div class="prova-info">
+                <p><strong>Aluno:</strong> {{ prova.aluno.nome }}</p>
+                <p><strong>Disciplina:</strong> {{ prova.avaliacao.disciplina.nome }}</p>
+                <p><strong>Data da Prova:</strong> {{ prova.avaliacao.data }}</p>
+                <p><strong>Valor Total:</strong> {{ prova.avaliacao.valor_total }} pontos</p>
+            </div>
+            
+            <div class="prova-actions">
+                <a href="{% url 'corrigir_prova' prova.pk %}" class="btn btn-primary">
+                    Corrigir Prova
+                </a>
+                <a href="{% url 'detalhes_avaliacao' prova.avaliacao.cod %}" class="btn btn-secondary">
+                    Ver Avaliação
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>🎉 Nenhuma prova pendente!</h3>
+        <p>Todas as provas foram corrigidas.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Provas Já Corrigidas -->
+<div class="section">
+    <h2>✅ Provas Já Corrigidas</h2>
+    
+    {% if provas_corrigidas %}
+    <div class="provas-grid">
+        {% for prova in provas_corrigidas %}
+        <div class="prova-card corrigida">
+            <div class="prova-header">
+                <h3>{{ prova.avaliacao.descricao }}</h3>
+                <span class="status-badge corrigida">Corrigida</span>
+            </div>
+            
+            <div class="prova-info">
+                <p><strong>Aluno:</strong> {{ prova.aluno.nome }}</p>
+                <p><strong>Disciplina:</strong> {{ prova.avaliacao.disciplina.nome }}</p>
+                <p><strong>Data:</strong> {{ prova.avaliacao.data }}</p>
+                <p><strong>Nota:</strong> 
+                    <span class="nota {% if prova.nota_final >= 6 %}nota-alta{% else %}nota-baixa{% endif %}">
+                        {{ prova.nota_final }}
+                    </span>
+                </p>
+            </div>
+            
+            <div class="prova-actions">
+                <a href="{% url 'resultado_avaliacao' prova.pk %}" class="btn btn-secondary">
+                    Ver Resultado
+                </a>
+                <a href="{% url 'corrigir_prova' prova.pk %}" class="btn btn-outline">
+                    Revisar Correção
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Nenhuma prova corrigida ainda.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="navigation-actions">
+    <a href="{% url 'professor_home' %}" class="btn btn-primary">← Voltar para Minha Área</a>
+</div>
+
+<style>
+.page-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.section h2 {
+    margin: 0 0 1.5rem 0;
+    color: #333;
+    border-bottom: 2px solid #f8f9fa;
+    padding-bottom: 0.5rem;
+}
+
+.provas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.prova-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border-left: 4px solid;
+}
+
+.prova-card.pendente {
+    border-left-color: #ffc107;
+    background: #fffbf0;
+}
+
+.prova-card.corrigida {
+    border-left-color: #28a745;
+    background: #f0fff4;
+}
+
+.prova-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.prova-header h3 {
+    margin: 0;
+    color: #333;
+    flex: 1;
+}
+
+.status-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-badge.pendente {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.status-badge.corrigida {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.prova-info {
+    margin-bottom: 1.5rem;
+}
+
+.prova-info p {
+    margin: 0.5rem 0;
+    color: #666;
+}
+
+.nota {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: bold;
+    color: white;
+}
+
+.nota-alta {
+    background: #28a745;
+}
+
+.nota-media {
+    background: #ffc107;
+    color: #333;
+}
+
+.nota-baixa {
+    background: #dc3545;
+}
+
+.prova-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-outline {
+    background: white;
+    color: #007bff;
+    border: 2px solid #007bff;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.btn-outline:hover {
+    background: #007bff;
+    color: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    background: #f8f9fa;
+    border-radius: 6px;
+    color: #666;
+}
+
+.navigation-actions {
+    text-align: center;
+}
+</style>
+{% endblock %}

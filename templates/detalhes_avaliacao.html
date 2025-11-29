@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📋 Detalhes da Avaliação</h1>
+    <p>Professor: {{ professor.nome }}</p>
+</div>
+
+<!-- Informações da Avaliação -->
+<div class="section">
+    <div class="avaliacao-header">
+        <div class="avaliacao-info">
+            <h2>{{ avaliacao.descricao }}</h2>
+            <p><strong>Disciplina:</strong> {{ avaliacao.disciplina.nome }}</p>
+            <p><strong>Data:</strong> {{ avaliacao.data }} | <strong>Horário:</strong> {{ avaliacao.horario }}</p>
+            <p><strong>Valor Total:</strong> {{ avaliacao.valor_total }} pontos</p>
+        </div>
+        <div class="avaliacao-stats">
+            <div class="stat">
+                <span class="stat-number">{{ total_provas }}</span>
+                <span class="stat-label">Provas Realizadas</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ provas_corrigidas }}</span>
+                <span class="stat-label">Provas Corrigidas</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ media_avaliacao|floatformat:1 }}</span>
+                <span class="stat-label">Média</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Questões da Avaliação -->
+<div class="section">
+    <h3>❓ Questões da Avaliação</h3>
+    
+    <div class="questoes-lista">
+        {% for questao_usada in questoes_usadas %}
+        <div class="questao-item">
+            <div class="questao-header">
+                <h4>Questão {{ forloop.counter }} ({{ questao_usada.valor }} pts)</h4>
+                <span class="questao-tipo {{ questao_usada.questao.tipo|lower }}">
+                    {{ questao_usada.questao.get_tipo_display }}
+                </span>
+            </div>
+            
+            <div class="questao-pergunta">
+                <strong>Pergunta:</strong> {{ questao_usada.questao.pergunta }}
+            </div>
+            
+            {% if questao_usada.questao.tipo == 'OBJETIVA' %}
+            <div class="questao-detalhes">
+                <p><strong>Resposta Correta:</strong> {{ questao_usada.questao.resposta_certa }}</p>
+                {% if questao_usada.questao.opcao_set.all %}
+                <div class="opcoes-lista">
+                    {% for opcao in questao_usada.questao.opcao_set.all %}
+                    <div class="opcao {% if opcao.letra == questao_usada.questao.resposta_certa %}opcao-correta{% endif %}">
+                        <span class="opcao-letra">{{ opcao.letra }})</span>
+                        <span class="opcao-texto">{{ opcao.opcao_texto }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="questao-detalhes">
+                <p><strong>Resposta Esperada:</strong></p>
+                <div class="resposta-esperada">
+                    {{ questao_usada.questao.resposta_esperada }}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Provas Realizadas -->
+<div class="section">
+    <h3>📝 Provas Realizadas</h3>
+    
+    {% if provas_realizadas %}
+    <div class="provas-tabela">
+        <div class="tabela-header">
+            <div class="col-aluno">Aluno</div>
+            <div class="col-nota">Nota</div>
+            <div class="col-status">Status</div>
+            <div class="col-acoes">Ações</div>
+        </div>
+        
+        {% for prova in provas_realizadas %}
+        <div class="tabela-linha">
+            <div class="col-aluno">
+                <strong>{{ prova.aluno.nome }}</strong>
+                <br>
+                <small>{{ prova.aluno.turma }}</small>
+            </div>
+            
+            <div class="col-nota">
+                {% if prova.nota_final > 0 %}
+                <span class="nota {% if prova.nota_final >= 6 %}nota-alta{% else %}nota-baixa{% endif %}">
+                    {{ prova.nota_final }}
+                </span>
+                {% else %}
+                <span class="nota-pendente">--</span>
+                {% endif %}
+            </div>
+            
+            <div class="col-status">
+                {% if prova.nota_final > 0 %}
+                <span class="status status-corrigida">Corrigida</span>
+                {% else %}
+                <span class="status status-pendente">Pendente</span>
+                {% endif %}
+            </div>
+            
+            <div class="col-acoes">
+                {% if prova.nota_final > 0 %}
+                <a href="{% url 'resultado_avaliacao' prova.pk %}" class="btn btn-sm">Ver</a>
+                {% endif %}
+                <a href="{% url 'corrigir_prova' prova.pk %}" class="btn btn-sm btn-primary">
+                    {% if prova.nota_final > 0 %}Revisar{% else %}Corrigir{% endif %}
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Nenhuma prova realizada ainda.</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="navigation-actions">
+    <a href="{% url 'provas_para_corrigir' %}" class="btn btn-secondary">← Voltar para Correção</a>
+    <a href="{% url 'professor_home' %}" class="btn btn-primary">Voltar para Minha Área</a>
+</div>
+
+<style>
+.page-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.avaliacao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+}
+
+.avaliacao-info h2 {
+    margin: 0 0 1rem 0;
+    color: #333;
+}
+
+.avaliacao-info p {
+    margin: 0.5rem 0;
+    color: #666;
+}
+
+.avaliacao-stats {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.questoes-lista {
+    display: grid;
+    gap: 1rem;
+}
+
+.questao-item {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 6px;
+    border-left: 4px solid #007bff;
+}
+
+.questao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.questao-header h4 {
+    margin: 0;
+    color: #333;
+}
+
+.questao-tipo {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.questao-tipo.objetiva {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.questao-tipo.descritiva {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.questao-pergunta {
+    margin-bottom: 1rem;
+}
+
+.questao-detalhes {
+    background: white;
+    padding: 1rem;
+    border-radius: 4px;
+}
+
+.opcoes-lista {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.opcao {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.opcao-correta {
+    background: #e8f5e8;
+    border-color: #4caf50;
+}
+
+.opcao-letra {
+    font-weight: bold;
+    min-width: 20px;
+}
+
+.resposta-esperada {
+    background: #e3f2fd;
+    padding: 1rem;
+    border-radius: 4px;
+    border-left: 3px solid #1976d2;
+}
+
+.provas-tabela {
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.tabela-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    background: #f8f9fa;
+    padding: 1rem;
+    font-weight: bold;
+    color: #333;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.tabela-linha {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 1rem;
+    border-bottom: 1px solid #e9ecef;
+    align-items: center;
+}
+
+.tabela-linha:last-child {
+    border-bottom: none;
+}
+
+.tabela-linha:hover {
+    background: #f8f9fa;
+}
+
+.col-aluno, .col-nota, .col-status, .col-acoes {
+    padding: 0 0.5rem;
+}
+
+.nota {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: bold;
+    color: white;
+}
+
+.nota-alta {
+    background: #28a745;
+}
+
+.nota-media {
+    background: #ffc107;
+    color: #333;
+}
+
+.nota-baixa {
+    background: #dc3545;
+}
+
+.nota-pendente {
+    color: #6c757d;
+    font-style: italic;
+}
+
+.status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.status-corrigida {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.status-pendente {
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.navigation-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+@media (max-width: 768px) {
+    .avaliacao-header {
+        flex-direction: column;
+    }
+    
+    .avaliacao-stats {
+        justify-content: center;
+    }
+    
+    .tabela-header, .tabela-linha {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+}
+</style>
+{% endblock %}

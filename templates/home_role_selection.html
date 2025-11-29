@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="role-selection">
+    <h1>Sistema de Avaliações</h1>
+    <p>Selecione como deseja entrar:</p>
+    
+    <div class="role-cards">
+        <div class="role-card">
+            <h2>👨‍🎓 Aluno</h2>
+            <p>Acesse para realizar provas e ver seus resultados</p>
+            <a href="{% url 'aluno_dashboard' %}" class="btn btn-primary">Entrar como Aluno</a>
+        </div>
+        
+        <div class="role-card">
+            <h2>👨‍🏫 Professor</h2>
+            <p>Acesse para criar questões, avaliações e corrigir provas</p>
+            <a href="{% url 'professor_dashboard' %}" class="btn btn-primary">Entrar como Professor</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.role-selection {
+    text-align: center;
+    padding: 2rem;
+}
+
+.role-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.role-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border: 2px solid #e9ecef;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.role-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+}
+
+.role-card h2 {
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.role-card p {
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+</style>
+{% endblock %}

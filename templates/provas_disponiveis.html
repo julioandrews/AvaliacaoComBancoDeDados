@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header">
+    <h1>📝 Provas Disponíveis</h1>
+    <p>Aluno: {{ aluno.nome }} | Turma: {{ aluno.turma }}</p>
+</div>
+
+{% if avaliacoes_disponiveis %}
+<div class="avaliacoes-grid">
+    {% for avaliacao in avaliacoes_disponiveis %}
+    <div class="avaliacao-card">
+        <div class="avaliacao-header">
+            <h3>{{ avaliacao.descricao }}</h3>
+            <span class="valor-total">{{ avaliacao.valor_total }} pontos</span>
+        </div>
+        
+        <div class="avaliacao-info">
+            <p><strong>Disciplina:</strong> {{ avaliacao.disciplina.nome }}</p>
+            <p><strong>Professor:</strong> {{ avaliacao.professor.nome }}</p>
+            <p><strong>Data:</strong> {{ avaliacao.data }}</p>
+            <p><strong>Horário:</strong> {{ avaliacao.horario }}</p>
+        </div>
+        
+        <div class="avaliacao-actions">
+            <a href="{% url 'realizar_avaliacao' avaliacao.cod %}" class="btn btn-success">
+                Iniciar Prova
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <h3>🎉 Nenhuma prova disponível no momento!</h3>
+    <p>Você já realizou todas as avaliações disponíveis ou não está matriculado em disciplinas com avaliações pendentes.</p>
+    <div class="empty-actions">
+        <a href="{% url 'gerenciar_matriculas' %}" class="btn btn-primary">Ver Matrículas</a>
+        <a href="{% url 'historico_aluno' %}" class="btn btn-secondary">Ver Histórico</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="navigation-actions">
+    <a href="{% url 'aluno_home' %}" class="btn btn-primary">← Voltar para Minha Área</a>
+</div>
+
+<style>
+.page-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.page-header h1 {
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.page-header p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+.avaliacoes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.avaliacao-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-left: 4px solid #007bff;
+}
+
+.avaliacao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.avaliacao-header h3 {
+    margin: 0;
+    color: #333;
+    flex: 1;
+}
+
+.valor-total {
+    background: #28a745;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.avaliacao-info {
+    margin-bottom: 1.5rem;
+}
+
+.avaliacao-info p {
+    margin: 0.5rem 0;
+    color: #666;
+}
+
+.avaliacao-actions {
+    text-align: center;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 2rem;
+}
+
+.empty-state h3 {
+    color: #28a745;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    color: #666;
+    margin-bottom: 2rem;
+    font-size: 1.1rem;
+}
+
+.empty-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.navigation-actions {
+    text-align: center;
+}
+</style>
+{% endblock %}

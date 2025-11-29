@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Entrar como Professor</h1>
+    <p>Selecione seu nome para acessar o sistema</p>
+    <div class="dashboard-actions">
+        <a href="{% url 'cadastrar_professor' %}" class="btn btn-success">➕ Cadastrar Novo Professor</a>
+    </div>
+</div>
+
+<div class="professor-list">
+    {% for professor in professores %}
+    <div class="professor-card">
+        <div class="professor-info">
+            <h3>{{ professor.nome }}</h3>
+            <p><strong>CPF:</strong> {{ professor.cpf }}</p>
+            <p><strong>Idade:</strong> {{ professor.idade }} anos</p>
+        </div>
+        <a href="{% url 'entrar_como_professor' professor.cpf %}" class="btn btn-primary">
+            Entrar como {{ professor.nome }}
+        </a>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h3>Nenhum professor cadastrado</h3>
+        <p>É necessário cadastrar professores primeiro</p>
+        <a href="{% url 'cadastrar_professor' %}" class="btn btn-primary">Cadastrar Professor</a>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.professor-list {
+    display: grid;
+    gap: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.professor-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 4px solid #28a745;
+}
+
+.professor-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+}
+
+.professor-info p {
+    margin: 0.25rem 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

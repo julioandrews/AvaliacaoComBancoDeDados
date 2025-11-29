@@ -15,7 +15,7 @@
     <div class="questao-avaliacao">
         <div class="questao-header">
             <h3>Questão {{ forloop.counter }}</h3>
-            <span class="questao-valor">{{ questao_usada.valor }} pts</span>
+            <span class="questao-valor">{{ questao_usada.valor }} pts (Peso: {{ questao_usada.valor }})</span>
         </div>
 
         <div class="card">
@@ -33,17 +33,16 @@
                 <div class="form-group">
                     <label><strong>Correção Automática:</strong></label>
                     <div style="background: #e8f5e8; padding: 1rem; border-radius: 6px;">
-                        {% with questao_obj=questao_usada.questao.questaoobjetiva %}
-                        {% if questao_obj %}
-                            <p><strong>Resposta Correta:</strong> {{ questao_obj.resposta_certa }}</p>
+                        {% if questao_usada.questao.resposta_certa %}
+                            <p><strong>Resposta Correta:</strong> {{ questao_usada.questao.resposta_certa }}</p>
                             <p><strong>Resposta do Aluno:</strong> {{ resposta.resposta|upper }}</p>
                             <p><strong>Status:</strong>
-                                <span style="color: {% if resposta.resposta|upper == questao_obj.resposta_certa %}#27ae60{% else %}#e74c3c{% endif %}; font-weight: bold;">
-                                    {% if resposta.resposta|upper == questao_obj.resposta_certa %}CORRETA{% else %}INCORRETA{% endif %}
+                                <span style="color: {% if resposta.resposta|upper == questao_usada.questao.resposta_certa %}#27ae60{% else %}#e74c3c{% endif %}; font-weight: bold;">
+                                    {% if resposta.resposta|upper == questao_usada.questao.resposta_certa %}CORRETA{% else %}INCORRETA{% endif %}
                                 </span>
                             </p>
-                            <p><strong>Nota Atribuída:</strong> 
-                                {% if resposta.resposta|upper == questao_obj.resposta_certa %}
+                            <p><strong>Nota Atribuída:</strong>
+                                {% if resposta.resposta|upper == questao_usada.questao.resposta_certa %}
                                     {{ questao_usada.valor }} pontos
                                 {% else %}
                                     0 pontos
@@ -52,14 +51,17 @@
                         {% else %}
                             <div class="alert alert-error">Questão objetiva não configurada corretamente.</div>
                         {% endif %}
-                        {% endwith %}
                     </div>
                 </div>
             {% else %}
                 <div class="form-group">
                     <label><strong>Resposta Esperada:</strong></label>
                     <div style="background: #e3f2fd; padding: 1rem; border-radius: 6px; margin: 0.5rem 0;">
-                        {{ questao_usada.questao.questaodescritiva.resposta_esperada }}
+                        {% if questao_usada.questao.resposta_esperada %}
+                            {{ questao_usada.questao.resposta_esperada }}
+                        {% else %}
+                            <div class="alert alert-warning">Resposta esperada não definida.</div>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -81,4 +83,69 @@
         </button>
     </div>
 </form>
+
+<style>
+.alert {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin: 0.5rem 0;
+}
+
+.alert-error {
+    background: #fee;
+    border: 1px solid #fcc;
+    color: #c33;
+}
+
+.alert-warning {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    color: #856404;
+}
+
+.questao-avaliacao {
+    margin-bottom: 2rem;
+}
+
+.questao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.questao-valor {
+    background: #007bff;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+.card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: 1px solid #ddd;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-success:hover {
+    background: #218838;
+}
+</style>
 {% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Entrar como Aluno</h1>
+    <p>Selecione seu nome para acessar o sistema</p>
+    <div class="dashboard-actions">
+        <a href="{% url 'cadastrar_aluno' %}" class="btn btn-success">➕ Cadastrar Novo Aluno</a>
+    </div>
+</div>
+
+<div class="aluno-list">
+    {% for aluno in alunos %}
+    <div class="aluno-card">
+        <div class="aluno-info">
+            <h3>{{ aluno.nome }}</h3>
+            <p><strong>CPF:</strong> {{ aluno.cpf }}</p>
+            <p><strong>Turma:</strong> {{ aluno.turma }}</p>
+            <p><strong>Semestre:</strong> {{ aluno.semestre }}</p>
+        </div>
+        <a href="{% url 'entrar_como_aluno' aluno.cpf %}" class="btn btn-primary">
+            Entrar como {{ aluno.nome }}
+        </a>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <h3>Nenhum aluno cadastrado</h3>
+        <p>É necessário cadastrar alunos primeiro</p>
+        <a href="{% url 'cadastrar_aluno' %}" class="btn btn-primary">Cadastrar Aluno</a>
+    </div>
+    {% endfor %}
+</div>
+
+<style>
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.aluno-list {
+    display: grid;
+    gap: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.aluno-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 4px solid #007bff;
+}
+
+.aluno-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+}
+
+.aluno-info p {
+    margin: 0.25rem 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.dashboard-actions {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background: #218838;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

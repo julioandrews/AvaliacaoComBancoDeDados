@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="professor-home-header">
+    <div class="user-info">
+        <h1>👨‍🏫 Área do Professor</h1>
+        <div class="user-details">
+            <h2>{{ professor.nome }}</h2>
+            <p>CPF: {{ professor.cpf }} | Idade: {{ professor.idade }} anos</p>
+        </div>
+    </div>
+    <a href="{% url 'logout' %}" class="btn btn-outline">Sair</a>
+</div>
+
+<div class="dashboard-cards">
+    <!-- Card: Gerenciar Questões -->
+    <div class="feature-card">
+        <div class="card-icon">❓</div>
+        <h3>Banco de Questões</h3>
+        <p>Crie e gerencie questões para suas avaliações</p>
+        <div class="card-actions">
+            <a href="{% url 'lista_questoes' %}" class="btn btn-primary">Ver Questões</a>
+            <a href="{% url 'cadastrar_questao' %}" class="btn btn-secondary">Nova Questão</a>
+        </div>
+    </div>
+
+    <!-- Card: Criar Avaliações -->
+    <div class="feature-card">
+        <div class="card-icon">📋</div>
+        <h3>Criar Avaliações</h3>
+        <p>Monte avaliações usando questões do banco</p>
+        <div class="card-actions">
+            <a href="{% url 'lista_avaliacoes_professor' %}" class="btn btn-primary">Ver Avaliações</a>
+            <a href="{% url 'cadastrar_avaliacao' %}" class="btn btn-secondary">Nova Avaliação</a>
+        </div>
+    </div>
+
+    <!-- Card: Corrigir Provas -->
+    <div class="feature-card">
+        <div class="card-icon">✏️</div>
+        <h3>Corrigir Provas</h3>
+        <p>Corrija as provas realizadas pelos alunos</p>
+        <a href="{% url 'provas_para_corrigir' %}" class="btn btn-primary">Ver Provas</a>
+    </div>
+
+    <!-- Card: Relatórios -->
+    <div class="feature-card">
+        <div class="card-icon">📊</div>
+        <h3>Relatórios</h3>
+        <p>Analise o desempenho dos alunos e turmas</p>
+        <a href="{% url 'relatorio_geral' %}" class="btn btn-primary">Ver Relatórios</a>
+    </div>
+</div>
+
+<!-- Seção: Disciplinas Ministradas -->
+<div class="section">
+    <h3>📚 Disciplinas Ministradas</h3>
+    {% if disciplinas %}
+    <div class="disciplinas-grid">
+        {% for disciplina in disciplinas %}
+        <div class="disciplina-card">
+            <h4>{{ disciplina.nome }}</h4>
+            <p>{{ disciplina.descricao }}</p>
+            <div class="disciplina-stats">
+                <span>Avaliações: {{ disciplina.avaliacao_set.count }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Você não está ministrando nenhuma disciplina no momento.</p>
+        <a href="{% url 'cadastrar_disciplina' %}" class="btn btn-primary">Cadastrar Disciplina</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Seção: Avaliações Criadas -->
+<div class="section">
+    <h3>📋 Avaliações Criadas</h3>
+    {% if avaliacoes %}
+    <div class="avaliacoes-grid">
+        {% for avaliacao in avaliacoes %}
+        <div class="avaliacao-card">
+            <h4>{{ avaliacao.descricao }}</h4>
+            <p><strong>Disciplina:</strong> {{ avaliacao.disciplina.nome }}</p>
+            <p><strong>Data:</strong> {{ avaliacao.data }}</p>
+            <p><strong>Valor:</strong> {{ avaliacao.valor_total }} pontos</p>
+            <div class="avaliacao-actions">
+                <a href="{% url 'detalhes_avaliacao' avaliacao.cod %}" class="btn btn-sm">Ver Detalhes</a>
+                <a href="{% url 'provas_para_corrigir' %}" class="btn btn-sm btn-secondary">Corrigir</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Você ainda não criou nenhuma avaliação.</p>
+        <a href="{% url 'cadastrar_avaliacao' %}" class="btn btn-primary">Criar Primeira Avaliação</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Seção: Provas para Corrigir -->
+<div class="section" id="provas-para-corrigir">
+    <h3>✏️ Provas para Corrigir</h3>
+    {% with provas_para_corrigir=provas_feitas_sem_correcao %}
+    {% if provas_para_corrigir %}
+    <div class="provas-grid">
+        {% for prova in provas_para_corrigir %}
+        <div class="prova-card">
+            <h4>{{ prova.avaliacao.descricao }}</h4>
+            <p><strong>Aluno:</strong> {{ prova.aluno.nome }}</p>
+            <p><strong>Disciplina:</strong> {{ prova.avaliacao.disciplina.nome }}</p>
+            <p><strong>Data da Prova:</strong> {{ prova.avaliacao.data }}</p>
+            <div class="prova-actions">
+                <a href="{% url 'corrigir_prova' prova.pk %}" class="btn btn-primary">Corrigir Prova</a>
+                <a href="{% url 'detalhes_avaliacao' prova.avaliacao.cod %}" class="btn btn-sm btn-secondary">Ver Avaliação</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>Não há provas pendentes de correção no momento.</p>
+    </div>
+    {% endif %}
+    {% endwith %}
+</div>
+
+<style>
+.professor-home-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e9ecef;
+}
+
+.user-info h1 {
+    margin: 0;
+    color: #333;
+}
+
+.user-details h2 {
+    margin: 0.5rem 0 0.25rem 0;
+    color: #28a745;
+}
+
+.user-details p {
+    margin: 0;
+    color: #666;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.feature-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    text-align: center;
+    border-top: 4px solid #28a745;
+}
+
+.card-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.feature-card h3 {
+    margin: 0 0 1rem 0;
+    color: #333;
+}
+
+.feature-card p {
+    color: #666;
+    margin-bottom: 1.5rem;
+}
+
+.card-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.section {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+}
+
+.section h3 {
+    margin: 0 0 1rem 0;
+    color: #333;
+}
+
+.disciplinas-grid, .avaliacoes-grid, .provas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.disciplina-card, .avaliacao-card, .prova-card {
+    background: #f8f9fa;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border-left: 4px solid #007bff;
+}
+
+.disciplina-card h4, .avaliacao-card h4, .prova-card h4 {
+    margin: 0 0 0.5rem 0;
+    color: #333;
+}
+
+.disciplina-card p, .avaliacao-card p, .prova-card p {
+    margin: 0.25rem 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.disciplina-stats {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid #ddd;
+}
+
+.disciplina-stats span {
+    font-size: 0.8rem;
+    color: #888;
+}
+
+.avaliacao-actions, .prova-actions {
+    margin-top: 1rem;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-sm {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+}
+
+.btn-outline {
+    background: white;
+    color: #28a745;
+    border: 2px solid #28a745;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.btn-outline:hover {
+    background: #28a745;
+    color: white;
+}
+</style>
+{% endblock %}

@@ -42,25 +42,241 @@
     </div>
 
     <h3>Questões da Avaliação</h3>
-    <div style="max-height: 300px; overflow-y: auto;">
+    <div style="max-height: 400px; overflow-y: auto;">
         {% for questao in questoes %}
-        <div class="card">
-            <label>
-                <input type="checkbox" name="questoes" value="{{ questao.cod }}">
-                <strong>Questão {{ questao.cod }} ({{ questao.tipo }})</strong><br>
-                {{ questao.pergunta }}
-            </label>
-            <div>
-                <label>Valor desta questão:</label>
-                <input type="number" name="valor_{{ questao.cod }}" min="1" value="1">
+        <div class="questao-item">
+            <!-- Cabeçalho clicável -->
+            <div class="questao-header">
+                <div class="questao-info">
+                    <strong>Questão {{ questao.cod }}</strong>
+                    <span class="questao-tipo {% if questao.tipo == 'OBJETIVA' %}tipo-objetiva{% else %}tipo-descritiva{% endif %}">
+                        {{ questao.get_tipo_display }}
+                    </span>
+                </div>
+                <span class="expand-icon">▼</span>
+            </div>
+            
+            <!-- Detalhes expansíveis -->
+            <div class="questao-details">
+                <div class="detail-item">
+                    <strong>Pergunta:</strong>
+                    <p>{{ questao.pergunta }}</p>
+                </div>
+                
+                {% if questao.tipo == 'OBJETIVA' %}
+                <div class="detail-item">
+                    <strong>Resposta Correta:</strong>
+                    <span class="resposta-correta">
+                        {{ questao.resposta_certa }}
+                    </span>
+                </div>
+                
+                {% if questao.opcao_set.all %}
+                <div class="detail-item">
+                    <strong>Opções:</strong>
+                    <div class="opcoes-grid">
+                        {% for opcao in questao.opcao_set.all %}
+                        <div class="opcao-item {% if opcao.letra == questao.resposta_certa %}opcao-correta{% endif %}">
+                            <span class="opcao-letra">{{ opcao.letra }})</span>
+                            <span class="opcao-texto">{{ opcao.opcao_texto }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% else %}
+                <div class="detail-item">
+                    <strong>Resposta Esperada:</strong>
+                    <div class="resposta-esperada">
+                        {{ questao.resposta_esperada }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Controles da avaliação -->
+            <div class="questao-controles">
+                <div class="valor-input">
+                    <label for="valor_{{ questao.cod }}">Valor:</label>
+                    <input type="number" name="valor_{{ questao.cod }}" value="1" min="1" max="10" style="width: 80px;">
+                </div>
+                <div class="incluir-checkbox">
+                    <input type="checkbox" name="questoes" value="{{ questao.cod }}" id="incluir_{{ questao.cod }}" checked>
+                    <label for="incluir_{{ questao.cod }}">Incluir na avaliação</label>
+                </div>
             </div>
         </div>
         {% empty %}
-        <p>Nenhuma questão cadastrada. <a href="{% url 'cadastrar_questao' %}">Cadastre questões primeiro</a></p>
+        <div class="empty-state">
+            <p>Nenhuma questão cadastrada. <a href="{% url 'cadastrar_questao' %}">Cadastre questões primeiro</a></p>
+        </div>
         {% endfor %}
     </div>
 
     <button type="submit" class="btn">Cadastrar Avaliação</button>
 </form>
 <a href="{% url 'lista_avaliacoes' %}" class="btn">Voltar para Lista</a>
+
+<style>
+.questao-item {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: white;
+}
+
+.questao-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.questao-header:hover {
+    background-color: #f8f9fa;
+}
+
+.questao-info {
+    flex-grow: 1;
+}
+
+.questao-tipo {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-left: 1rem;
+}
+
+.tipo-objetiva {
+    background: #e3f2fd;
+    color: #1976d2;
+}
+
+.tipo-descritiva {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+.expand-icon {
+    font-size: 1.2rem;
+    transition: transform 0.3s;
+    color: #666;
+}
+
+.expand-icon.expanded {
+    transform: rotate(180deg);
+}
+
+.questao-details {
+    display: none;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.questao-details.show {
+    display: block;
+}
+
+.detail-item {
+    margin-bottom: 1rem;
+}
+
+.detail-item strong {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #333;
+}
+
+.resposta-correta {
+    background: #4caf50;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    font-weight: bold;
+    display: inline-block;
+}
+
+.resposta-esperada {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 4px;
+    border-left: 3px solid #007bff;
+}
+
+.opcoes-grid {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.opcao-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.opcao-correta {
+    background: #e8f5e8;
+    border-color: #4caf50;
+}
+
+.opcao-letra {
+    font-weight: bold;
+    min-width: 20px;
+}
+
+.questao-controles {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.valor-input {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.incluir-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 2rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Expandir/recolher detalhes das questões
+    document.querySelectorAll('.questao-header').forEach(header => {
+        header.addEventListener('click', function() {
+            const details = this.nextElementSibling;
+            const icon = this.querySelector('.expand-icon');
+            
+            details.classList.toggle('show');
+            icon.classList.toggle('expanded');
+        });
+    });
+});
+</script>
 {% endblock %}
