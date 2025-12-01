@@ -15,12 +15,12 @@
 <div class="nota-final-section">
     <div class="nota-final-card">
         <h2>Nota Final</h2>
-        <div class="nota-valor {% if prova.nota_final >= 6 %}nota-alta{% else %}nota-baixa{% endif %}">
+        <div class="nota-valor {% if prova.nota_final >= 60 %}nota-alta{% else %}nota-baixa{% endif %}">
             {{ prova.nota_final }}
         </div>
         <p>de {{ prova.avaliacao.valor_total }} pontos</p>
         
-        {% if prova.nota_final >= 6 %}
+        {% if prova.nota_final >= 60 %}
             <div class="status status-aprovado">✅ Aprovado</div>
         {% else %}
             <div class="status status-reprovado">❌ Reprovado</div>

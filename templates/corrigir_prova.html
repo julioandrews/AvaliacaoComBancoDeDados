@@ -21,7 +21,7 @@
         <div class="card">
             <p><strong>{{ questao_usada.questao.pergunta }}</strong></p>
 
-            {% with resposta=respostas|dictsort:"questao.cod"|slice:forloop.counter0|first %}
+            {% with resposta=respostas|dictsort:"questao.cod"|slice:forloop.counter|last %}
             <div class="form-group">
                 <label><strong>Resposta do Aluno:</strong></label>
                 <div style="background: #f8f9fa; padding: 1rem; border-radius: 6px; margin: 0.5rem 0;">

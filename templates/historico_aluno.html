@@ -59,14 +59,14 @@
                 {{ prova.avaliacao.data }}
             </div>
             <div class="col-nota">
-                <span class="nota-badge {% if prova.nota_final >= 6 %}nota-alta{% else %}nota-baixa{% endif %}">
+                <span class="nota-badge {% if prova.nota_final >= 60 %}nota-alta{% else %}nota-baixa{% endif %}">
                     {{ prova.nota_final }}
                 </span>
             </div>
             <div class="col-status">
-                {% if prova.nota_final >= 7 %}
+                {% if prova.nota_final >= 60 %}
                     <span class="status status-aprovado">Aprovado</span>
-                {% elif prova.nota_final >= 5 %}
+                {% elif prova.nota_final >= 50 %}
                     <span class="status status-recuperacao">Recuperação</span>
                 {% else %}
                     <span class="status status-reprovado">Reprovado</span>

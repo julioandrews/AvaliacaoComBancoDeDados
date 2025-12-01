@@ -85,7 +85,7 @@
                         <td>{{ aluno.aluno__nome }}</td>
                         <td>{{ aluno.aluno__turma }}</td>
                         <td class="text-center">
-                            <span class="badge nota {% if aluno.media >= 6 %}nota-acima{% else %}nota-abaixo{% endif %}">
+                            <span class="badge nota {% if aluno.media >= 60 %}nota-acima{% else %}nota-abaixo{% endif %}">
                                 {{ aluno.media|floatformat:1 }}
                             </span>
                         </td>
@@ -125,7 +125,7 @@
                     <tr>
                         <td>{{ disc.disciplina__nome }}</td>
                         <td class="text-center">
-                            <span class="badge nota {% if disc.media_geral >= 6 %}nota-acima{% else %}nota-abaixo{% endif %}">
+                            <span class="badge nota {% if disc.media_geral >= 60 %}nota-acima{% else %}nota-abaixo{% endif %}">
                                 {{ disc.media_geral|floatformat:1 }}
                             </span>
                         </td>
