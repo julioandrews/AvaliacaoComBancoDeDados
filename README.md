@@ -20,7 +20,7 @@ A modelagem foi feita em três etapas:
 
 <h3>Modelo Conceitual</h3>
 
-![Modelo Conceitual](01%20-%20Diagramas/Conceito_03.jpg)
+![Modelo Conceitual](01%20-%20Diagramas/Conceito_04.jpg)
 
 O diagrama ER ilustra as entidades principais (Professor, Aluno, Disciplina, Avaliação, Questão, Resposta Dada) e seus relacionamentos (ministra, aplica, cursa, utiliza, realiza).
 
