@@ -54,7 +54,7 @@ TEMPLATES = [
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'avaliacoes2',
+        'NAME': 'avalicoes',
         'USER': 'postgres',
         'PASSWORD': 'kinnikuman',
         'HOST': 'localhost',
