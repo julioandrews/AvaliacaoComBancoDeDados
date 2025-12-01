@@ -9,6 +9,7 @@ from datetime import timedelta
 import json
 from django.http import JsonResponse
 
+
 def home(request):
     # Estatísticas para a homepage
     total_alunos = Aluno.objects.count()
@@ -68,16 +69,16 @@ def cadastrar_questao(request):
         tipo = request.POST['tipo']
         pergunta = request.POST['pergunta']
 
-        # Criar a questão com TODOS os campos
+        # Cria a questão com todos o campos
         if tipo == 'OBJETIVA':
             questao = Questao.objects.create(
                 tipo=tipo,
                 pergunta=pergunta,
-                resposta_certa=request.POST['resposta_certa'],  # SALVAR AQUI
-                resposta_esperada=None  # Limpar campo não usado
+                resposta_certa=request.POST['resposta_certa'],
+                resposta_esperada=None  # deixa vazio
             )
             
-            # Cadastrar opções
+            # Cadastra opçoes
             for letra in ['A', 'B', 'C', 'D']:
                 opcao_texto = request.POST.get(f'opcao_{letra}')
                 if opcao_texto:
@@ -91,8 +92,8 @@ def cadastrar_questao(request):
             questao = Questao.objects.create(
                 tipo=tipo,
                 pergunta=pergunta,
-                resposta_certa=None,  # Limpar campo não usado
-                resposta_esperada=request.POST['resposta_esperada']  # SALVAR AQUI
+                resposta_certa=None,  # deixa vazio
+                resposta_esperada=request.POST['resposta_esperada']
             )
 
         return redirect('lista_questoes')
@@ -110,7 +111,7 @@ def cadastrar_avaliacao(request):
             disciplina_id=request.POST['disciplina']
         )
         
-        # Adicionar questoes
+        # Adiciona questoes
         questao_ids = request.POST.getlist('questoes')
         for questao_id in questao_ids:
             valor = request.POST.get(f'valor_{questao_id}', 1)
@@ -160,7 +161,7 @@ def lista_avaliacoes(request):
     avaliacoes = Avaliacao.objects.all()
     return render(request, 'lista_avaliacoes.html', {'avaliacoes': avaliacoes})
 
-# REALIZAR AVALIAÇÃO - MELHORADA
+# Fazer a avaliacao
 def realizar_avaliacao(request, avaliacao_id):
     avaliacao = get_object_or_404(Avaliacao, pk=avaliacao_id)
     questoes_usadas = QuestaoUsada.objects.filter(avaliacao=avaliacao)
@@ -168,7 +169,7 @@ def realizar_avaliacao(request, avaliacao_id):
     if request.method == 'POST':
         aluno_cpf = request.POST['aluno_cpf']
         
-        # Verificar se aluno existe
+        # Verifica se aluno existe
         try:
             aluno = Aluno.objects.get(cpf=aluno_cpf)
         except Aluno.DoesNotExist:
@@ -179,7 +180,7 @@ def realizar_avaliacao(request, avaliacao_id):
                 'erro': 'Aluno não encontrado! Verifique o CPF.'
             })
         
-        # Verificar se aluno já fez esta prova
+        # Verifica se aluno já fez esta prova
         if ProvaFeita.objects.filter(aluno=aluno, avaliacao=avaliacao).exists():
             return render(request, 'realizar_avaliacao.html', {
                 'avaliacao': avaliacao,
@@ -193,15 +194,15 @@ def realizar_avaliacao(request, avaliacao_id):
             aluno=aluno, avaliacao=avaliacao, nota_final=0
         )
         
-        # Processar respostas
+        # Processa respostas
         for questao_usada in questoes_usadas:
             resposta = request.POST.get(f'resposta_{questao_usada.questao.cod}')
             if resposta:
-                # Para questoes objetivas, a nota será calculada depois
-                # Para questoes descritivas, nota inicial é 0 (professor corrige depois)
+                # Pra questoes objetivas, a nota é calculada depois
+                # Pra questoes descritivas, nota inicial é 0, professor corrige depois
                 nota = 0
                 if questao_usada.questao.tipo == 'OBJETIVA':
-                    # Apenas armazenamos a resposta, a correção será automática
+                    # Apenas armazena a resposta, a correção será automática
                     nota = 0  # Será calculada na correção
                 
                 RespostaDada.objects.create(
@@ -220,7 +221,7 @@ def realizar_avaliacao(request, avaliacao_id):
         'alunos': Aluno.objects.all()
     })
 
-# NOVA FUNCIONALIDADE: CORRIGIR PROVA
+# Corrigir prova
 def corrigir_prova(request, prova_id):
     prova = get_object_or_404(ProvaFeita, pk=prova_id)
     respostas = RespostaDada.objects.filter(aluno=prova.aluno, avaliacao=prova.avaliacao)
@@ -281,7 +282,7 @@ def resultado_avaliacao(request, prova_id):
         'respostas': respostas
     })
 
-# RELATÓRIOS MELHORADOS
+# Relatorios
 def relatorio_aluno(request, aluno_cpf):
     aluno = get_object_or_404(Aluno, cpf=aluno_cpf)
     provas = ProvaFeita.objects.filter(aluno=aluno)
@@ -331,66 +332,132 @@ def relatorio_disciplina(request, disciplina_id):
         'dados_avaliacoes': dados_avaliacoes
     })
 
-# NOVO: RELATÓRIO GERAL COM ESTATÍSTICAS
+# Relatorio geral com estatisticas
 def relatorio_geral(request):
-    # Estatísticas gerais
+    # Estatísticas básicas
     total_alunos = Aluno.objects.count()
     total_professores = Professor.objects.count()
     total_disciplinas = Disciplina.objects.count()
     total_avaliacoes = Avaliacao.objects.count()
+    total_provas = ProvaFeita.objects.count()
     
-    # Top alunos - CORRIGIDO: usando 'pk' em vez de 'id'
-    top_alunos = ProvaFeita.objects.values(
-        'aluno__nome', 'aluno__cpf'
+    # Provas corrigidas para estatísticas
+    provas_corrigidas = ProvaFeita.objects.filter(corrigida=True)
+    total_provas_corrigidas = provas_corrigidas.count()
+    
+    # Média geral e taxa de aprovação
+    if provas_corrigidas.exists():
+        media_geral = provas_corrigidas.aggregate(Avg('nota_final'))['nota_final__avg']
+        aprovados = provas_corrigidas.filter(nota_final__gte=6).count()
+        taxa_aprovacao = (aprovados / total_provas_corrigidas * 100) if total_provas_corrigidas > 0 else 0
+    else:
+        media_geral = 0
+        taxa_aprovacao = 0
+    
+    # Distribuição de notas - IMPORTANTE: ajuste o range conforme suas notas!
+    # Se suas notas estão em 0-100, use ranges de 0-100
+    # Se estão em 0-10, use ranges de 0-10
+    if provas_corrigidas.exists():
+        distribuicao_notas = [
+            provas_corrigidas.filter(nota_final__range=[0, 20]).count(),    # 0-20
+            provas_corrigidas.filter(nota_final__range=[20, 40]).count(),   # 20-40
+            provas_corrigidas.filter(nota_final__range=[40, 60]).count(),   # 40-60
+            provas_corrigidas.filter(nota_final__range=[60, 80]).count(),   # 60-80
+            provas_corrigidas.filter(nota_final__range=[80, 100]).count(),  # 80-100
+        ]
+        max_count = max(distribuicao_notas) if max(distribuicao_notas) > 0 else 1
+    else:
+        distribuicao_notas = [0, 0, 0, 0, 0]
+        max_count = 1
+    
+    # Top alunos
+    top_alunos = ProvaFeita.objects.filter(corrigida=True).values(
+        'aluno__nome', 'aluno__turma'
     ).annotate(
         media=Avg('nota_final'),
-        total_provas=Count('pk')
+        total_provas=Count('id')
     ).order_by('-media')[:5]
     
-    # Disciplinas com melhor desempenho - CORRIGIDO: usando o campo correto
+    # Disciplinas com melhor desempenho
     disciplinas_desempenho = Avaliacao.objects.values(
         'disciplina__nome'
     ).annotate(
-        media_geral=Avg('provafeita__nota_final'),
+        media_geral=Avg('provafeita__nota_final', filter=Q(provafeita__corrigida=True)),
         total_avaliacoes=Count('pk')
     ).filter(media_geral__isnull=False).order_by('-media_geral')
     
-    return render(request, 'relatorio_geral.html', {
+    # Professores com melhor desempenho - versão simplificada
+    professores_desempenho = []
+    for professor in Professor.objects.all():
+        # Avaliações deste professor
+        avaliacoes_prof = Avaliacao.objects.filter(professor=professor)
+        # Provas corrigidas dessas avaliações
+        provas_prof = ProvaFeita.objects.filter(
+            avaliacao__in=avaliacoes_prof,
+            corrigida=True
+        )
+        
+        if provas_prof.exists():
+            media = provas_prof.aggregate(Avg('nota_final'))['nota_final__avg']
+            professores_desempenho.append({
+                'nome': professor.nome,
+                'media': round(media, 1) if media else 0,
+                'total_avaliacoes': avaliacoes_prof.count()
+            })
+    
+    # Ordenar por média
+    professores_desempenho.sort(key=lambda x: x['media'], reverse=True)
+    professores_desempenho = professores_desempenho[:5]  # Top 5
+    
+    # Provas pendentes de correção
+    provas_pendentes = ProvaFeita.objects.filter(corrigida=False).count()
+    
+    context = {
         'total_alunos': total_alunos,
         'total_professores': total_professores,
         'total_disciplinas': total_disciplinas,
         'total_avaliacoes': total_avaliacoes,
+        'total_provas': total_provas,
+        'total_provas_corrigidas': total_provas_corrigidas,
+        'media_geral': round(media_geral, 1) if media_geral else 0,
+        'taxa_aprovacao': round(taxa_aprovacao, 1),
+        'distribuicao_notas': distribuicao_notas,
+        'max_count': max_count,
+        'disciplinas_desempenho': disciplinas_desempenho,
+        'professores_desempenho': professores_desempenho,
         'top_alunos': top_alunos,
-        'disciplinas_desempenho': disciplinas_desempenho
-    })
-
-    # NOVA: Página inicial com seleção de role
+        'provas_pendentes': provas_pendentes,
+    }
+    
+    return render(request, 'relatorio_geral.html', context)
+    
+    # Página inicial com seleção de role
 def home_role_selection(request):
     return render(request, 'home_role_selection.html')
 
-# NOVA: Visão do Aluno
+# Visão do Aluno
 def aluno_dashboard(request):
     alunos = Aluno.objects.all()
     return render(request, 'aluno_dashboard.html', {'alunos': alunos})
 
-# NOVA: Visão do Professor  
+# Visão do Professor  
 def professor_dashboard(request):
     professores = Professor.objects.all()
     return render(request, 'professor_dashboard.html', {'professores': professores})
 
-# NOVA: Entrar como aluno específico
+# Entrar como aluno específico
 def entrar_como_aluno(request, aluno_cpf):
     request.session['aluno_cpf'] = aluno_cpf
     request.session['role'] = 'aluno'
     return redirect('aluno_home')
 
-# NOVA: Entrar como professor específico
+# Entrar como professor específico
 def entrar_como_professor(request, professor_cpf):
     request.session['professor_cpf'] = professor_cpf
     request.session['role'] = 'professor'
     return redirect('professor_home')
 
-# NOVA: Home do aluno (após login)
+# Home do aluno depois do login
 def aluno_home(request):
     if request.session.get('role') != 'aluno':
         return redirect('home_role_selection')
@@ -423,7 +490,7 @@ def aluno_home(request):
         'avaliacoes_disponiveis': avaliacoes_disponiveis
     })
 
-# NOVA: Home do professor (após login)
+# Home do professor dps do login)
 def professor_home(request):
     if request.session.get('role') != 'professor':
         return redirect('home_role_selection')
@@ -436,10 +503,10 @@ def professor_home(request):
     disciplinas = Disciplina.objects.filter(professor=professor)
     avaliacoes = Avaliacao.objects.filter(professor=professor)
     
-    # USANDO O NOVO CAMPO: provas não corrigidas
+    # provas não corrigidas
     provas_para_corrigir = ProvaFeita.objects.filter(
         avaliacao__professor=professor,
-        corrigida=False  # ← FILTRO SIMPLES
+        corrigida=False  # Filtro
     ).select_related('aluno', 'avaliacao', 'avaliacao__disciplina')
     
     return render(request, 'professor_home.html', {
@@ -449,12 +516,12 @@ def professor_home(request):
         'provas_feitas_sem_correcao': provas_para_corrigir
     })
 
-# NOVA: Logout
+# Deslogar
 def logout_view(request):
     request.session.flush()
     return redirect('home_role_selection')
 
-# NOVA: Gerenciar matrículas do aluno
+# Gerenciar matrículas do aluno
 def gerenciar_matriculas(request):
     if request.session.get('role') != 'aluno':
         return redirect('home_role_selection')
@@ -501,7 +568,7 @@ def gerenciar_matriculas(request):
         'disciplinas_disponiveis': disciplinas_disponiveis
     })
 
-# NOVA: Ver provas disponíveis para o aluno
+# Ver provas disponíveis como um aluno
 def provas_disponiveis(request):
     if request.session.get('role') != 'aluno':
         return redirect('home_role_selection')
@@ -527,7 +594,7 @@ def provas_disponiveis(request):
         'avaliacoes_disponiveis': avaliacoes_disponiveis
     })
 
-# NOVA: Histórico do aluno
+# Histórico do aluno
 def historico_aluno(request):
     if request.session.get('role') != 'aluno':
         return redirect('home_role_selection')
@@ -558,7 +625,7 @@ def historico_aluno(request):
         'melhor_nota': melhor_nota
     })
 
-# NOVA: Listar todas as provas para corrigir
+# Listar todas as provas para corrigir
 def provas_para_corrigir(request):
     if request.session.get('role') != 'professor':
         return redirect('home_role_selection')
@@ -568,7 +635,6 @@ def provas_para_corrigir(request):
     except Professor.DoesNotExist:
         return redirect('home_role_selection')
     
-    # USANDO O NOVO CAMPO
     provas_para_corrigir = ProvaFeita.objects.filter(
         avaliacao__professor=professor,
         corrigida=False
@@ -585,7 +651,7 @@ def provas_para_corrigir(request):
         'provas_corrigidas': provas_corrigidas
     })
 
-# NOVA: Detalhes de uma avaliação específica
+# Detalhes de uma avaliação específica
 def detalhes_avaliacao(request, avaliacao_id):
     if request.session.get('role') != 'professor':
         return redirect('home_role_selection')
@@ -621,8 +687,7 @@ def detalhes_avaliacao(request, avaliacao_id):
         'media_avaliacao': media_avaliacao
     })
 
-    # NOVA: Lista de avaliações para professor
-    # NOVA: Lista de avaliações para professor
+    # Lista de avaliações para professor
 def lista_avaliacoes_professor(request):
     if request.session.get('role') != 'professor':
         return redirect('home_role_selection')
@@ -659,98 +724,9 @@ def lista_avaliacoes_professor(request):
         'professor': professor
     })
 
-    from django.db.models import Count, Avg, Q, F, ExpressionWrapper, FloatField
-from django.utils import timezone
-from datetime import timedelta
-import json
-from django.http import JsonResponse
-
 # RELATÓRIO GERAL DO SISTEMA
-def relatorio_geral_completo(request):
-    # Estatísticas básicas
-    total_alunos = Aluno.objects.count()
-    total_professores = Professor.objects.count()
-    total_disciplinas = Disciplina.objects.count()
-    total_avaliacoes = Avaliacao.objects.count()
-    total_provas = ProvaFeita.objects.count()
-    
-    # Estatísticas de desempenho
-    provas_corrigidas = ProvaFeita.objects.filter(corrigida=True)
-    if provas_corrigidas.exists():
-        media_geral = provas_corrigidas.aggregate(Avg('nota_final'))['nota_final__avg']
-        aprovados = provas_corrigidas.filter(nota_final__gte=6).count()
-        total_corrigidas = provas_corrigidas.count()
-        taxa_aprovacao = (aprovados / total_corrigidas * 100) if total_corrigidas > 0 else 0
-    else:
-        media_geral = taxa_aprovacao = 0
-    
-    # Distribuição de notas para gráfico
-    distribuicao_notas = [
-        provas_corrigidas.filter(nota_final__range=[0, 2]).count(),
-        provas_corrigidas.filter(nota_final__range=[2, 4]).count(),
-        provas_corrigidas.filter(nota_final__range=[4, 6]).count(),
-        provas_corrigidas.filter(nota_final__range=[6, 8]).count(),
-        provas_corrigidas.filter(nota_final__range=[8, 10]).count(),
-    ]
-    
-    # Disciplinas com melhor desempenho
-    disciplinas_desempenho = Disciplina.objects.annotate(
-        media=Avg('avaliacao__provafeita__nota_final', filter=Q(avaliacao__provafeita__corrigida=True)),
-        total_provas=Count('avaliacao__provafeita')
-    ).filter(media__isnull=False).order_by('-media')[:5]
-    
-    # Professores com maior média
-    professores_desempenho = Professor.objects.annotate(
-        media=Avg('avaliacao__provafeita__nota_final', filter=Q(avaliacao__provafeita__corrigida=True)),
-        total_avaliacoes=Count('avaliacao')
-    ).filter(media__isnull=False).order_by('-media')[:5]
-    
-    # Top alunos
-    top_alunos = ProvaFeita.objects.filter(corrigida=True).values(
-        'aluno__nome', 'aluno__turma'
-    ).annotate(
-        media=Avg('nota_final'),
-        total_provas=Count('id')
-    ).order_by('-media')[:5]
-    
-    # Provas pendentes de correção
-    provas_pendentes = ProvaFeita.objects.filter(corrigida=False).count()
-    
-    # Estatísticas por disciplina
-    estatisticas_disciplinas = []
-    for disciplina in Disciplina.objects.all():
-        provas_disciplina = ProvaFeita.objects.filter(
-            avaliacao__disciplina=disciplina, 
-            corrigida=True
-        )
-        if provas_disciplina.exists():
-            estatisticas_disciplinas.append({
-                'nome': disciplina.nome,
-                'media': provas_disciplina.aggregate(Avg('nota_final'))['nota_final__avg'],
-                'total_provas': provas_disciplina.count(),
-                'aprovados': provas_disciplina.filter(nota_final__gte=6).count(),
-                'taxa_aprovacao': (provas_disciplina.filter(nota_final__gte=6).count() / provas_disciplina.count() * 100)
-            })
-    
-    context = {
-        'total_alunos': total_alunos,
-        'total_professores': total_professores,
-        'total_disciplinas': total_disciplinas,
-        'total_avaliacoes': total_avaliacoes,
-        'total_provas': total_provas,
-        'media_geral': round(media_geral, 2) if media_geral else 0,
-        'taxa_aprovacao': round(taxa_aprovacao, 1),
-        'distribuicao_notas': distribuicao_notas,
-        'disciplinas_desempenho': disciplinas_desempenho,
-        'professores_desempenho': professores_desempenho,
-        'top_alunos': top_alunos,
-        'provas_pendentes': provas_pendentes,
-        'estatisticas_disciplinas': estatisticas_disciplinas,
-    }
-    
-    return render(request, 'relatorios/relatorio_geral.html', context)
 
-# RELATÓRIO DETALHADO POR ALUNO
+# Relatorio detalhado por aluno
 def relatorio_aluno_detalhado(request, aluno_cpf):
     aluno = get_object_or_404(Aluno, cpf=aluno_cpf)
     
@@ -790,7 +766,7 @@ def relatorio_aluno_detalhado(request, aluno_cpf):
         'avaliacao__descricao', 'nota_final', 'avaliacao__data'
     ).order_by('avaliacao__data')[:10])
     
-    # Comparação com média da turma (simplificado)
+    # Comparação com média da turma
     comparacao_turma = []
     for matricula in disciplinas_aluno:
         provas_turma = ProvaFeita.objects.filter(
@@ -875,9 +851,6 @@ def relatorio_disciplina_detalhado(request, disciplina_id):
                 'total_provas': provas_avaliacao.count(),
                 'taxa_aprovacao': (provas_avaliacao.filter(nota_final__gte=6).count() / provas_avaliacao.count() * 100)
             })
-    
-    # Questões mais difíceis (simplificado)
-    # Aqui precisaríamos de mais dados sobre respostas específicas
     
     context = {
         'disciplina': disciplina,

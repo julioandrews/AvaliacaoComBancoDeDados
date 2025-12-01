@@ -1,119 +1,150 @@
-DROP DATABASE IF EXISTS provas_avaliacao;
+DROP DATABASE IF EXISTS sistema_escolar;
+CREATE DATABASE sistema_escolar;
+\c sistema_escolar;
 
-CREATE DATABASE provas_avaliacao;
-
-CREATE TABLE professor(
-	cpf VARCHAR(11) NOT NULL,
-	nome VARCHAR(100) NOT NULL,
-	data_nasc DATE,
-	salario NUMERIC(10, 2) NOT NULL CHECK (salario > 0),
-	idade INTEGER NOT NULL CHECK (idade BETWEEN 0 AND 100),
-	CONSTRAINT "pk_prof" PRIMARY KEY (cpf)
+CREATE TABLE professor (
+    cpf VARCHAR(11) PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    data_nasc DATE,
+    salario NUMERIC(10,2) NOT NULL CHECK (salario > 0),
+    idade INTEGER NOT NULL CHECK (idade BETWEEN 0 AND 100)
 );
 
-CREATE TABLE aluno(
-	cpf VARCHAR(11) NOT NULL,
-	nome VARCHAR(100) NOT NULL,
-	turma VARCHAR(100) NOT NULL,
-	semestre INTEGER NOT NULL CHECK (semestre BETWEEN 1 AND 10),
-	CONSTRAINT "pk_aluno" PRIMARY KEY (cpf)
+CREATE TABLE aluno (
+    cpf VARCHAR(11) PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    turma VARCHAR(100) NOT NULL,
+    semestre INTEGER NOT NULL CHECK (semestre BETWEEN 1 AND 10)
 );
 
-CREATE TABLE disciplina(
-	cod INTEGER NOT NULL,
-	cpf VARCHAR(11) NOT NULL,
-	nome VARCHAR(100) NOT NULL,
-	descricao VARCHAR(300) NOT NULL,
-	CONSTRAINT "pk_disc" PRIMARY KEY (cod),
-	CONSTRAINT "fk_disc_aluno" FOREIGN KEY(cpf)
-	REFERENCES professor(cpf)
+CREATE TABLE disciplina (
+    cod SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    descricao VARCHAR(300) NOT NULL,
+    professor_cpf VARCHAR(11) NOT NULL,
+    CONSTRAINT fk_disciplina_professor 
+        FOREIGN KEY (professor_cpf) 
+        REFERENCES professor(cpf) 
+        ON DELETE CASCADE
 );
 
-CREATE TABLE questao(
-	cod INTEGER NOT NULL,
-	tipo VARCHAR(10) NOT NULL,
-	pergunta VARCHAR(300),
-	CONSTRAINT "pk_ques" PRIMARY KEY (cod)
+CREATE TABLE questao (
+    cod SERIAL PRIMARY KEY,
+    tipo VARCHAR(10) NOT NULL CHECK (tipo IN ('OBJETIVA', 'DESCRITIVA')),
+    pergunta VARCHAR(300) NOT NULL,
+    resposta_certa VARCHAR(1),
+    resposta_esperada TEXT,
+    CONSTRAINT chk_respostas_questao CHECK (
+        (tipo = 'OBJETIVA' AND resposta_certa IS NOT NULL AND resposta_esperada IS NULL) OR
+        (tipo = 'DESCRITIVA' AND resposta_certa IS NULL AND resposta_esperada IS NOT NULL)
+    )
 );
 
-CREATE TABLE q_descritiva(
-	resposta_esperada VARCHAR(300),
-	CONSTRAINT "pk_q_descritiva" PRIMARY KEY (cod)
-) INHERITS(questao);
-
-CREATE TABLE q_objetiva(
-	resposta_certa VARCHAR(1),
-	CONSTRAINT "pk_q_objetiva" PRIMARY KEY (cod)
-) INHERITS(questao);
-
-CREATE TABLE opcoes(
-	cod INTEGER NOT NULL,
-	opcao VARCHAR(300) NOT NULL,
-	CONSTRAINT "pk_opcoes" PRIMARY KEY(cod, opcao),
-	CONSTRAINT "fk_opcoes_questoes" FOREIGN KEY(cod)
-	REFERENCES questoes(cod)
+CREATE TABLE opcao (
+    id SERIAL PRIMARY KEY,
+    questao_id INTEGER NOT NULL,
+    letra CHAR(1) NOT NULL,
+    opcao_texto VARCHAR(300) NOT NULL,
+    CONSTRAINT fk_opcao_questao 
+        FOREIGN KEY (questao_id) 
+        REFERENCES questao(cod) 
+        ON DELETE CASCADE,
+    CONSTRAINT uk_opcao_questao_letra 
+        UNIQUE (questao_id, letra),
+    CONSTRAINT chk_opcao_letra 
+        CHECK (letra IN ('A', 'B', 'C', 'D'))
 );
 
-CREATE TABLE avaliacao(
-	cod INTEGER NOT NULL,
-	descricao VARCHAR(300) NOT NULL,
-	data DATE NOT NULL,
-	horario TIME NOT NULL,
-	valor NUMERIC(4, 2)  NOT NULL CHECK (valor > 0),
-	p_cpf VARCHAR(11) NOT NULL,
-	CONSTRAINT "pk_ava" PRIMARY KEY(cod),
-	CONSTRAINT "fk_ava_prof" FOREIGN KEY(p_cpf)
-	REFERENCES professor(cpf)
-);	
-
-CREATE TABLE prova_feita(
-	cod INTEGER NOT NULL,
-	cpf VARCHAR(11) NOT NULL,
-	nota_final NUMERIC(4, 2)  NOT NULL CHECK (nota_final BETWEEN 0 AND 10),
-	CONSTRAINT "pk_prova" PRIMARY KEY(cod, cpf),
-	CONSTRAINT "fk_prova_ava" FOREIGN KEY(cod)
-	REFERENCES avaliacao(cod),
-	CONSTRAINT "fk_prova_aluno" FOREIGN KEY(cpf)
-	REFERENCES aluno(cpf)
-);
-CREATE TABLE questoes_usadas(
-	a_cod INTEGER NOT NULL,
-	q_cod INTEGER NOT NULL,
-	valor INTEGER NOT NULL CHECK (valor > 0),
-	CONSTRAINT "pk_ques_usadas" PRIMARY KEY (a_cod, q_cod),
-	CONSTRAINT "fk_ques_usadas_ava" FOREIGN KEY(a_cod)
-	REFERENCES avaliacao(cod),
-	CONSTRAINT "fk_ques_usadas_ques" FOREIGN KEY(q_cod)
-	REFERENCES questao(cod)
+CREATE TABLE avaliacao (
+    cod SERIAL PRIMARY KEY,
+    descricao VARCHAR(300) NOT NULL,
+    data DATE NOT NULL,
+    horario TIME NOT NULL,
+    valor_total NUMERIC(5,2) NOT NULL CHECK (valor_total > 0),
+    professor_cpf VARCHAR(11) NOT NULL,
+    disciplina_id INTEGER NOT NULL,
+    CONSTRAINT fk_avaliacao_professor 
+        FOREIGN KEY (professor_cpf) 
+        REFERENCES professor(cpf) 
+        ON DELETE CASCADE,
+    CONSTRAINT fk_avaliacao_disciplina 
+        FOREIGN KEY (disciplina_id) 
+        REFERENCES disciplina(cod) 
+        ON DELETE CASCADE
 );
 
-CREATE TABLE aluno_cursa_disc(
-	cod INTEGER NOT NULL,
-	cpf VARCHAR(11) NOT NULL,
-	CONSTRAINT "pk_acd" FOREIGN KEY(cod, cpf),
-	CONSTRAINT "fk_acd_disc" FOREIGN KEY(cod)
-	REFERENCES disciplina(cod),
-	CONSTRAINT "fk_acd_aluno" FOREIGN KEY(cpf)
-	REFERENCES aluno(cod)
+CREATE TABLE prova_feita (
+    id SERIAL PRIMARY KEY,
+    aluno_cpf VARCHAR(11) NOT NULL,
+    avaliacao_id INTEGER NOT NULL,
+    nota_final NUMERIC(4,2) DEFAULT 0 CHECK (nota_final BETWEEN 0 AND 10),
+    corrigida BOOLEAN DEFAULT FALSE,
+    data_realizacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_prova_feita_aluno 
+        FOREIGN KEY (aluno_cpf) 
+        REFERENCES aluno(cpf) 
+        ON DELETE CASCADE,
+    CONSTRAINT fk_prova_feita_avaliacao 
+        FOREIGN KEY (avaliacao_id) 
+        REFERENCES avaliacao(cod) 
+        ON DELETE CASCADE,
+    CONSTRAINT uk_prova_feita_aluno_avaliacao 
+        UNIQUE (aluno_cpf, avaliacao_id)
 );
 
-CREATE TABLE resposta_dada(
-	cpf VARCHAR(11) NOT NULL,
-	a_cod INTEGER NOT NULL,
-	q_cod INTEGER NOT NULL,
-	resposta VARCHAR(300) NOT NULL,
-	nota_final NUMERIC(4, 2)  NOT NULL CHECK (nota_final BETWEEN 0 AND 10),
-	CONSTRAINT "pk_res" PRIMARY KEY (cpf, a_cod, q_cod),
-	CONSTRAINT "fk_res_aluno" FOREIGN KEY(cpf)
-	REFERENCES aluno(cpf),
-	CONSTRAINT "fk_res_ava" FOREIGN KEY(a_cod)
-	REFERENCES avaliacao(cod),
-	CONSTRAINT "fk_res_ques" FOREIGN KEY(q_cod)
-	REFERENCES questao(cod)
-	
+CREATE TABLE questao_usada (
+    id SERIAL PRIMARY KEY,
+    avaliacao_id INTEGER NOT NULL,
+    questao_id INTEGER NOT NULL,
+    valor INTEGER NOT NULL CHECK (valor > 0),
+    CONSTRAINT fk_questao_usada_avaliacao 
+        FOREIGN KEY (avaliacao_id) 
+        REFERENCES avaliacao(cod) 
+        ON DELETE CASCADE,
+    CONSTRAINT fk_questao_usada_questao 
+        FOREIGN KEY (questao_id) 
+        REFERENCES questao(cod) 
+        ON DELETE CASCADE,
+    CONSTRAINT uk_questao_usada_avaliacao_questao 
+        UNIQUE (avaliacao_id, questao_id)
+);
 
+CREATE TABLE aluno_cursa_disciplina (
+    id SERIAL PRIMARY KEY,
+    aluno_cpf VARCHAR(11) NOT NULL,
+    disciplina_id INTEGER NOT NULL,
+    data_matricula DATE DEFAULT CURRENT_DATE,
+    CONSTRAINT fk_aluno_cursa_disciplina_aluno 
+        FOREIGN KEY (aluno_cpf) 
+        REFERENCES aluno(cpf) 
+        ON DELETE CASCADE,
+    CONSTRAINT fk_aluno_cursa_disciplina_disciplina 
+        FOREIGN KEY (disciplina_id) 
+        REFERENCES disciplina(cod) 
+        ON DELETE CASCADE,
+    CONSTRAINT uk_aluno_cursa_disciplina_aluno_disciplina 
+        UNIQUE (aluno_cpf, disciplina_id)
+);
 
-
-
-
-
+CREATE TABLE resposta_dada (
+    id SERIAL PRIMARY KEY,
+    aluno_cpf VARCHAR(11) NOT NULL,
+    avaliacao_id INTEGER NOT NULL,
+    questao_id INTEGER NOT NULL,
+    resposta TEXT NOT NULL,
+    nota_questao NUMERIC(4,2) DEFAULT 0 CHECK (nota_questao >= 0),
+    CONSTRAINT fk_resposta_dada_aluno 
+        FOREIGN KEY (aluno_cpf) 
+        REFERENCES aluno(cpf) 
+        ON DELETE CASCADE,
+    CONSTRAINT fk_resposta_dada_avaliacao 
+        FOREIGN KEY (avaliacao_id) 
+        REFERENCES avaliacao(cod) 
+        ON DELETE CASCADE,
+    CONSTRAINT fk_resposta_dada_questao 
+        FOREIGN KEY (questao_id) 
+        REFERENCES questao(cod) 
+        ON DELETE CASCADE,
+    CONSTRAINT uk_resposta_dada_aluno_avaliacao_questao 
+        UNIQUE (aluno_cpf, avaliacao_id, questao_id)
+);

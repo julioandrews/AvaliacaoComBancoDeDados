@@ -45,7 +45,7 @@
     <div style="max-height: 400px; overflow-y: auto;">
         {% for questao in questoes %}
         <div class="questao-item">
-            <!-- Cabeçalho clicável -->
+
             <div class="questao-header">
                 <div class="questao-info">
                     <strong>Questão {{ questao.cod }}</strong>
@@ -56,7 +56,6 @@
                 <span class="expand-icon">▼</span>
             </div>
             
-            <!-- Detalhes expansíveis -->
             <div class="questao-details">
                 <div class="detail-item">
                     <strong>Pergunta:</strong>
@@ -95,7 +94,6 @@
                 {% endif %}
             </div>
             
-            <!-- Controles da avaliação -->
             <div class="questao-controles">
                 <div class="valor-input">
                     <label for="valor_{{ questao.cod }}">Valor:</label>

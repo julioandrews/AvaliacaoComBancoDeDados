@@ -2,12 +2,12 @@
 
 {% block content %}
 <div class="page-header">
-    <h1>📋 Minhas Avaliações</h1>
+    <h1>Minhas Avaliações</h1>
     <p>Professor: {{ professor.nome }}</p>
 </div>
 
 <div class="dashboard-actions">
-    <a href="{% url 'cadastrar_avaliacao' %}" class="btn btn-success">➕ Criar Nova Avaliação</a>
+    <a href="{% url 'cadastrar_avaliacao' %}" class="btn btn-success">Criar Nova Avaliação</a>
 </div>
 
 {% if avaliacoes_com_stats %}
@@ -45,7 +45,7 @@
 </div>
 {% else %}
 <div class="empty-state">
-    <h3>📝 Nenhuma avaliação criada</h3>
+    <h3>Nenhuma avaliação criada</h3>
     <p>Você ainda não criou nenhuma avaliação.</p>
     <a href="{% url 'cadastrar_avaliacao' %}" class="btn btn-primary">Criar Primeira Avaliação</a>
 </div>

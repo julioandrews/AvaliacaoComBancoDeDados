@@ -26,18 +26,16 @@ O diagrama ER ilustra as entidades principais (Professor, Aluno, Disciplina, Ava
 
 <h3>Modelo Lógico</h3>
 
-    Professor = {*CPF, nome, data nasc., salário, idade}
-    Avaliação = {*CÓD, descrição, data, horário, valor, **P_CPF}
-    Prova_Feita = {*CÓD, *CPF, nota_final}
-    Aluno = {*CPF, nome, turma, semestre}
-    disciplina = {*CÓD, **P_CPF, Nome, Descrição}
-    Questão = {*Q_CÓD, tipo, pergunta}
-    Q_Descritiva = {*Q_CÓD, resposta esperada}
-    Q_Objetiva = {*Q_CÓD, resposta certa}
-    Opções = {*Q_CÓD, *opcão}
-    Questões_usadas = {*A_CÓD, *Q_CÓD, valor/questão}
-    Aluno_cursa_Disc = {*CÓD,*CPF}
-    Resposta_Dada = {*CPF_Aluno,*COD_avaliação, *COD_questão, resposta, nota_final}
+    Professor = {*CPF, nome, data_nasc, salário, idade}
+	Aluno = {*CPF, nome, turma, semestre}
+	Disciplina = {*COD, **P_CPF, nome, descrição}
+	Questão = {*COD, tipo, pergunta, resposta_certa, resposta_esperada}
+	Opção = {*ID, **Q_COD, letra, opção_texto}
+	Avaliação = {*COD, descrição, data, horário, valor_total, **P_CPF, **D_COD}
+	Prova_Feita = {*ID, **A_CPF, **AV_COD, nota_final, corrigida, data_realização}
+	Questão_Usada = {*ID, **AV_COD, **Q_COD, valor}
+	Aluno_Cursa_Disciplina = {*ID, **A_CPF, **D_COD, data_matrícula}
+	Resposta_Dada = {*ID, **A_CPF, **AV_COD, **Q_COD, resposta, nota_questão}
     
     * = chave primaria
     ** = chave estrangeira 

@@ -26,7 +26,6 @@
             <textarea name="pergunta" rows="3" required></textarea>
         </div>
 
-        <!-- Campos para questão objetiva -->
         <div id="camposObjetiva" style="display: none;">
             <div>
                 <label><strong>Resposta Correta:</strong></label>
@@ -49,7 +48,6 @@
             </div>
         </div>
 
-        <!-- Campos para questão descritiva -->
         <div id="camposDescritiva" style="display: none;">
             <div>
                 <label><strong>Resposta Esperada:</strong></label>
@@ -70,7 +68,6 @@ document.getElementById('tipoQuestao').addEventListener('change', function() {
     camposObj.style.display = tipo === 'OBJETIVA' ? 'block' : 'none';
     camposDesc.style.display = tipo === 'DESCRITIVA' ? 'block' : 'none';
     
-    // Tornar obrigatórios/apenas os campos visíveis
     var camposObjReq = camposObj.querySelectorAll('[required]');
     var camposDescReq = camposDesc.querySelectorAll('[required]');
     

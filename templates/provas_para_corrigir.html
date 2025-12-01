@@ -2,13 +2,13 @@
 
 {% block content %}
 <div class="page-header">
-    <h1>✏️ Provas para Corrigir</h1>
+    <h1>Provas para Corrigir</h1>
     <p>Professor: {{ professor.nome }}</p>
 </div>
 
 <!-- Provas Pendentes -->
 <div class="section">
-    <h2>⏳ Provas Pendentes de Correção</h2>
+    <h2>Provas Pendentes de Correção</h2>
     
     {% if provas_para_corrigir %}
     <div class="provas-grid">
@@ -39,7 +39,7 @@
     </div>
     {% else %}
     <div class="empty-state">
-        <h3>🎉 Nenhuma prova pendente!</h3>
+        <h3>Nenhuma prova pendente!</h3>
         <p>Todas as provas foram corrigidas.</p>
     </div>
     {% endif %}
@@ -47,7 +47,7 @@
 
 <!-- Provas Já Corrigidas -->
 <div class="section">
-    <h2>✅ Provas Já Corrigidas</h2>
+    <h2>Provas Já Corrigidas</h2>
     
     {% if provas_corrigidas %}
     <div class="provas-grid">
@@ -63,7 +63,7 @@
                 <p><strong>Disciplina:</strong> {{ prova.avaliacao.disciplina.nome }}</p>
                 <p><strong>Data:</strong> {{ prova.avaliacao.data }}</p>
                 <p><strong>Nota:</strong> 
-                    <span class="nota {% if prova.nota_final >= 6 %}nota-alta{% else %}nota-baixa{% endif %}">
+                    <span class="nota {% if prova.nota_final < 6 %}nota-abaixo{% else %}nota-acima{% endif %}">
                         {{ prova.nota_final }}
                     </span>
                 </p>
@@ -88,7 +88,7 @@
 </div>
 
 <div class="navigation-actions">
-    <a href="{% url 'professor_home' %}" class="btn btn-primary">← Voltar para Minha Área</a>
+    <a href="{% url 'professor_home' %}" class="btn btn-primary">Voltar para Minha Area</a>
 </div>
 
 <style>
@@ -183,18 +183,15 @@
     border-radius: 20px;
     font-weight: bold;
     color: white;
+    min-width: 60px;
+    text-align: center;
 }
 
-.nota-alta {
+.nota-acima {
     background: #28a745;
 }
 
-.nota-media {
-    background: #ffc107;
-    color: #333;
-}
-
-.nota-baixa {
+.nota-abaixo {
     background: #dc3545;
 }
 

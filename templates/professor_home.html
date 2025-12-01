@@ -3,7 +3,7 @@
 {% block content %}
 <div class="professor-home-header">
     <div class="user-info">
-        <h1>👨‍🏫 Área do Professor</h1>
+        <h1>Área do Professor</h1>
         <div class="user-details">
             <h2>{{ professor.nome }}</h2>
             <p>CPF: {{ professor.cpf }} | Idade: {{ professor.idade }} anos</p>
@@ -15,7 +15,6 @@
 <div class="dashboard-cards">
     <!-- Card: Gerenciar Questões -->
     <div class="feature-card">
-        <div class="card-icon">❓</div>
         <h3>Banco de Questões</h3>
         <p>Crie e gerencie questões para suas avaliações</p>
         <div class="card-actions">
@@ -26,7 +25,6 @@
 
     <!-- Card: Criar Avaliações -->
     <div class="feature-card">
-        <div class="card-icon">📋</div>
         <h3>Criar Avaliações</h3>
         <p>Monte avaliações usando questões do banco</p>
         <div class="card-actions">
@@ -37,7 +35,6 @@
 
     <!-- Card: Corrigir Provas -->
     <div class="feature-card">
-        <div class="card-icon">✏️</div>
         <h3>Corrigir Provas</h3>
         <p>Corrija as provas realizadas pelos alunos</p>
         <a href="{% url 'provas_para_corrigir' %}" class="btn btn-primary">Ver Provas</a>
@@ -45,7 +42,6 @@
 
     <!-- Card: Relatórios -->
     <div class="feature-card">
-        <div class="card-icon">📊</div>
         <h3>Relatórios</h3>
         <p>Analise o desempenho dos alunos e turmas</p>
         <a href="{% url 'relatorio_geral' %}" class="btn btn-primary">Ver Relatórios</a>
@@ -54,7 +50,7 @@
 
 <!-- Seção: Disciplinas Ministradas -->
 <div class="section">
-    <h3>📚 Disciplinas Ministradas</h3>
+    <h3>Disciplinas Ministradas</h3>
     {% if disciplinas %}
     <div class="disciplinas-grid">
         {% for disciplina in disciplinas %}
@@ -77,7 +73,7 @@
 
 <!-- Seção: Avaliações Criadas -->
 <div class="section">
-    <h3>📋 Avaliações Criadas</h3>
+    <h3>Avaliações Criadas</h3>
     {% if avaliacoes %}
     <div class="avaliacoes-grid">
         {% for avaliacao in avaliacoes %}
@@ -103,7 +99,7 @@
 
 <!-- Seção: Provas para Corrigir -->
 <div class="section" id="provas-para-corrigir">
-    <h3>✏️ Provas para Corrigir</h3>
+    <h3>Provas para Corrigir</h3>
     {% with provas_para_corrigir=provas_feitas_sem_correcao %}
     {% if provas_para_corrigir %}
     <div class="provas-grid">

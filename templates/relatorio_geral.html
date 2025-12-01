@@ -1,92 +1,594 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="card">
-    <h1>Relatório Geral do Sistema</h1>
+<div class="page-header">
+    <h1>Relatorio Geral do Sistema</h1>
+    <p class="subtitle">Estatisticas e analises completas do sistema de avaliacoes</p>
 </div>
 
-<div class="grid grid-3">
-    <div class="card" style="text-align: center;">
-        <h3>Alunos</h3>
-        <div style="font-size: 2.5rem; color: #3498db; font-weight: bold;">{{ total_alunos }}</div>
+<!-- ESTATISTICAS PRINCIPAIS -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-content">
+            <h3>Alunos</h3>
+            <div class="stat-value">{{ total_alunos }}</div>
+            <p class="stat-subtext">Total cadastrados</p>
+        </div>
     </div>
 
-    <div class="card" style="text-align: center;">
-        <h3>Professores</h3>
-        <div style="font-size: 2.5rem; color: #e74c3c; font-weight: bold;">{{ total_professores }}</div>
+    <div class="stat-card">
+        <div class="stat-content">
+            <h3>Professores</h3>
+            <div class="stat-value">{{ total_professores }}</div>
+            <p class="stat-subtext">Total cadastrados</p>
+        </div>
     </div>
 
-    <div class="card" style="text-align: center;">
-        <h3>Disciplinas</h3>
-        <div style="font-size: 2.5rem; color: #9b59b6; font-weight: bold;">{{ total_disciplinas }}</div>
+    <div class="stat-card">
+        <div class="stat-content">
+            <h3>Disciplinas</h3>
+            <div class="stat-value">{{ total_disciplinas }}</div>
+            <p class="stat-subtext">Total ativas</p>
+        </div>
     </div>
 
-    <div class="card" style="text-align: center;">
-        <h3>Avaliações</h3>
-        <div style="font-size: 2.5rem; color: #27ae60; font-weight: bold;">{{ total_avaliacoes }}</div>
+    <div class="stat-card">
+        <div class="stat-content">
+            <h3>Avaliacoes</h3>
+            <div class="stat-value">{{ total_avaliacoes }}</div>
+            <p class="stat-subtext">Total aplicadas</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-content">
+            <h3>Provas Realizadas</h3>
+            <div class="stat-value">{{ total_provas }}</div>
+            <p class="stat-subtext">Total corrigidas: {{ total_provas_corrigidas }}</p>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-content">
+            <h3>Media Geral</h3>
+            <div class="stat-value">{{ media_geral|floatformat:1 }}</div>
+            <p class="stat-subtext">Taxa de aprovacao: {{ taxa_aprovacao|floatformat:1 }}%</p>
+        </div>
     </div>
 </div>
 
-<div class="grid grid-2">
+<!-- SEÇÃO COM DUAS COLUNAS -->
+<div class="grid-2-columns">
+    <!-- TOP ALUNOS -->
     <div class="card">
-        <h3>Top 5 Alunos</h3>
+        <div class="card-header">
+            <h3>Top 5 Alunos</h3>
+            <a href="{% url 'lista_alunos' %}" class="link-small">Ver todos alunos</a>
+        </div>
+        
         {% if top_alunos %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Aluno</th>
-                    <th>Média</th>
-                    <th>Provas</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for aluno in top_alunos %}
-                <tr>
-                    <td>{{ aluno.aluno__nome }}</td>
-                    <td><strong>{{ aluno.media|floatformat:1 }}</strong></td>
-                    <td>{{ aluno.total_provas }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Posicao</th>
+                        <th>Aluno</th>
+                        <th>Turma</th>
+                        <th>Media</th>
+                        <th>Provas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aluno in top_alunos %}
+                    <tr>
+                        <td class="text-center">{{ forloop.counter }}</td>
+                        <td>{{ aluno.aluno__nome }}</td>
+                        <td>{{ aluno.aluno__turma }}</td>
+                        <td class="text-center">
+                            <span class="badge nota {% if aluno.media >= 6 %}nota-acima{% else %}nota-abaixo{% endif %}">
+                                {{ aluno.media|floatformat:1 }}
+                            </span>
+                        </td>
+                        <td class="text-center">{{ aluno.total_provas }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% else %}
-        <p>Nenhuma prova realizada ainda.</p>
+        <div class="empty-state">
+            <p>Nenhuma prova realizada ainda.</p>
+        </div>
         {% endif %}
     </div>
 
+    <!-- DESEMPENHO POR DISCIPLINA -->
     <div class="card">
-        <h3>Desempenho por Disciplina</h3>
+        <div class="card-header">
+            <h3>Desempenho por Disciplina</h3>
+            <a href="{% url 'lista_disciplinas' %}" class="link-small">Ver todas disciplinas</a>
+        </div>
+        
         {% if disciplinas_desempenho %}
-        <table>
-            <thead>
-                <tr>
-                    <th>Disciplina</th>
-                    <th>Média Geral</th>
-                    <th>Avaliações</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for disc in disciplinas_desempenho %}
-                <tr>
-                    <td>{{ disc.disciplina__nome }}</td>
-                    <td><strong>{{ disc.media_geral|floatformat:1 }}</strong></td>
-                    <td>{{ disc.total_avaliacoes }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Disciplina</th>
+                        <th>Media Geral</th>
+                        <th>Avaliacoes</th>
+                        <th>Aproximacao</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for disc in disciplinas_desempenho %}
+                    <tr>
+                        <td>{{ disc.disciplina__nome }}</td>
+                        <td class="text-center">
+                            <span class="badge nota {% if disc.media_geral >= 6 %}nota-acima{% else %}nota-abaixo{% endif %}">
+                                {{ disc.media_geral|floatformat:1 }}
+                            </span>
+                        </td>
+                        <td class="text-center">{{ disc.total_avaliacoes }}</td>
+                        <td class="text-center">
+                            {{ disc.media_geral|floatformat:1 }} ({{ disc.media_geral|floatformat:0 }}%)
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
         {% else %}
-        <p>Nenhum dado de desempenho disponível.</p>
+        <div class="empty-state">
+            <p>Nenhum dado de desempenho disponivel.</p>
+        </div>
         {% endif %}
     </div>
 </div>
 
+<!-- DISTRIBUICAO DE NOTAS -->
 <div class="card">
-    <h3>Ações Rápidas</h3>
-    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-        <a href="{% url 'lista_alunos' %}" class="btn">Ver Todos Alunos</a>
-        <a href="{% url 'lista_avaliacoes' %}" class="btn">Ver Avaliações</a>
-        <a href="{% url 'cadastrar_avaliacao' %}" class="btn btn-success">Nova Avaliação</a>
+    <div class="card-header">
+        <h3>Distribuicao de Notas</h3>
+    </div>
+    
+    <div class="distribution-chart">
+        {% if max_count > 0 %}
+        <div class="chart-bars">
+            {% for count in distribuicao_notas %}
+            <div class="chart-bar-container">
+                <div class="chart-bar-label">
+                    {% widthratio forloop.counter0 1 2 %}-{% widthratio forloop.counter 1 2 %}
+                </div>
+                <div class="chart-bar faixa-{{ forloop.counter0 }}" 
+                    style="height: {% widthratio count max_count 100 %}%">
+                    <span class="chart-bar-value">{{ count }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="chart-legend">
+            <div class="legend-item"><span class="legend-color" style="background-color: #e74c3c;"></span> 0-2</div>
+            <div class="legend-item"><span class="legend-color" style="background-color: #f39c12;"></span> 2-4</div>
+            <div class="legend-item"><span class="legend-color" style="background-color: #f1c40f;"></span> 4-6</div>
+            <div class="legend-item"><span class="legend-color" style="background-color: #3498db;"></span> 6-8</div>
+            <div class="legend-item"><span class="legend-color" style="background-color: #27ae60;"></span> 8-10</div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h4>Sem dados suficientes</h4>
+            <p>Nao ha provas corrigidas para mostrar a distribuicao de notas.</p>
+            <p>Crie avaliacoes e corrija as provas para ver o grafico.</p>
+        </div>
+        {% endif %}
     </div>
 </div>
+
+<!-- INFORMAÇÕES ADICIONAIS -->
+<div class="grid-2-columns">
+    <!-- PROFESSORES COM MELHOR DESEMPENHO -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Professores com Melhor Desempenho</h3>
+        </div>
+        
+        {% if professores_desempenho %}
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Professor</th>
+                        <th>Media Geral</th>
+                        <th>Avaliacoes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prof in professores_desempenho %}
+                    <tr>
+                        <td>{{ prof.nome }}</td>
+                        <td class="text-center">{{ prof.media|floatformat:1 }}</td>
+                        <td class="text-center">{{ prof.total_avaliacoes }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>Nenhum dado disponivel.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- PROVAS PENDENTES -->
+    <div class="card">
+        <div class="card-header">
+            <h3>Provas Pendentes de Correcao</h3>
+        </div>
+        
+        <div class="pending-container">
+            <div class="pending-count">{{ provas_pendentes }}</div>
+            <p>provas aguardando correcao</p>
+            
+            {% if provas_pendentes > 0 %}
+            <a href="{% url 'provas_para_corrigir' %}" class="btn btn-warning">Ir para Correcoes</a>
+            {% else %}
+            <p class="text-success">Todas as provas foram corrigidas!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- AÇÕES RÁPIDAS -->
+<div class="card actions-card">
+    <h3>Acoes Rapidas</h3>
+    <div class="actions-grid">
+        <a href="{% url 'lista_alunos' %}" class="action-btn">
+            <div class="action-text">Ver Alunos</div>
+        </a>
+        
+        <a href="{% url 'lista_professores' %}" class="action-btn">
+            <div class="action-text">Ver Professores</div>
+        </a>
+        
+        <a href="{% url 'lista_avaliacoes' %}" class="action-btn">
+            <div class="action-text">Ver Avaliacoes</div>
+        </a>
+        
+        <a href="{% url 'cadastrar_avaliacao' %}" class="action-btn">
+            <div class="action-text">Nova Avaliacao</div>
+        </a>
+        
+        <a href="{% url 'cadastrar_aluno' %}" class="action-btn">
+            <div class="action-text">Novo Aluno</div>
+        </a>
+        
+        <a href="{% url 'cadastrar_questao' %}" class="action-btn">
+            <div class="action-text">Nova Questao</div>
+        </a>
+    </div>
+</div>
+
+<style>
+.page-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.page-header .subtitle {
+    color: #666;
+    font-size: 1.1rem;
+    margin-top: 0.5rem;
+}
+
+/* Estatisticas */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    border: 1px solid #e0e0e0;
+    text-align: center;
+    transition: transform 0.3s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin: 0.5rem 0;
+}
+
+.stat-subtext {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+/* Layout de 2 colunas */
+.grid-2-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Cards */
+.card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    border: 1px solid #e0e0e0;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid #f8f9fa;
+    padding-bottom: 0.75rem;
+}
+
+.card-header h3 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.link-small {
+    font-size: 0.9rem;
+    color: #3498db;
+    text-decoration: none;
+}
+
+.link-small:hover {
+    text-decoration: underline;
+}
+
+/* Tabelas */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th {
+    background: #f8f9fa;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #2c3e50;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.data-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.data-table tr:hover {
+    background: #f8f9fa;
+}
+
+.text-center {
+    text-align: center;
+}
+
+/* Badges de nota */
+.badge.nota {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: bold;
+    color: white;
+    min-width: 60px;
+    text-align: center;
+}
+
+.nota-acima {
+    background: #27ae60;
+}
+
+.nota-abaixo {
+    background: #e74c3c;
+}
+
+/* Distribuicao de notas */
+.distribution-chart {
+    padding: 1rem;
+}
+
+.chart-bars {
+    display: flex;
+    height: 200px;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    padding: 0 2rem;
+    border-bottom: 2px solid #f0f0f0;
+}
+
+.chart-bar-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+}
+
+.chart-bar-label {
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.chart-bar {
+    width: 100%;
+    background: linear-gradient(to top, #3498db, #2980b9);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    min-height: 20px;
+}
+
+.chart-bar-value {
+    position: absolute;
+    bottom: -25px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-weight: bold;
+    color: #2c3e50;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.legend-color {
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+}
+
+/* Pendentes */
+.pending-container {
+    text-align: center;
+    padding: 2rem;
+}
+
+.pending-count {
+    font-size: 4rem;
+    font-weight: bold;
+    color: #e74c3c;
+    margin-bottom: 1rem;
+}
+
+/* Acoes rapidas */
+.actions-card {
+    margin-top: 2rem;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+.action-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #2c3e50;
+    transition: all 0.3s;
+    border: 1px solid #e0e0e0;
+    min-height: 100px;
+}
+
+.action-btn:hover {
+    background: #e8f4fd;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.action-text {
+    font-weight: 600;
+    text-align: center;
+    font-size: 1rem;
+}
+
+/* Estados vazios */
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #666;
+}
+
+/* Responsividade */
+@media (max-width: 768px) {
+    .grid-2-columns {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .chart-bars {
+        gap: 1rem;
+        padding: 0;
+    }
+}
+
+.text-success {
+    color: #27ae60;
+    font-weight: bold;
+}
+
+.btn-warning {
+    background: #f39c12;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    text-decoration: none;
+    display: inline-block;
+    margin-top: 1rem;
+}
+
+.btn-warning:hover {
+    background: #d68910;
+}
+
+/* Cores diferentes para cada faixa de nota */
+.chart-bar.faixa-0 {
+    background: linear-gradient(to top, #e74c3c, #c0392b); /* 0-20: Vermelho */
+}
+.chart-bar.faixa-1 {
+    background: linear-gradient(to top, #f39c12, #e67e22); /* 20-40: Laranja */
+}
+.chart-bar.faixa-2 {
+    background: linear-gradient(to top, #f1c40f, #f39c12); /* 40-60: Amarelo */
+}
+.chart-bar.faixa-3 {
+    background: linear-gradient(to top, #3498db, #2980b9); /* 60-80: Azul */
+}
+.chart-bar.faixa-4 {
+    background: linear-gradient(to top, #27ae60, #229954); /* 80-100: Verde */
+}
+
+</style>
 {% endblock %}
+

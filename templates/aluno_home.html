@@ -3,7 +3,7 @@
 {% block content %}
 <div class="aluno-home-header">
     <div class="user-info">
-        <h1>👨‍🎓 Área do Aluno</h1>
+        <h1>Área do Aluno</h1>
         <div class="user-details">
             <h2>{{ aluno.nome }}</h2>
             <p>CPF: {{ aluno.cpf }} | Turma: {{ aluno.turma }} | Semestre: {{ aluno.semestre }}</p>
@@ -13,34 +13,27 @@
 </div>
 
 <div class="dashboard-cards">
-    <!-- Card: Matricular em Disciplinas -->
     <div class="feature-card">
-        <div class="card-icon">📚</div>
         <h3>Matrícula em Disciplinas</h3>
         <p>Faça sua matrícula nas disciplinas disponíveis</p>
         <a href="{% url 'gerenciar_matriculas' %}" class="btn btn-primary">Gerenciar Matrículas</a>
     </div>
 
-    <!-- Card: Realizar Provas -->
     <div class="feature-card">
-        <div class="card-icon">📝</div>
         <h3>Realizar Avaliações</h3>
         <p>Realize as avaliações das disciplinas matriculadas</p>
         <a href="{% url 'provas_disponiveis' %}" class="btn btn-primary">Ver Provas Disponíveis</a>
     </div>
 
-    <!-- Card: Histórico -->
     <div class="feature-card">
-        <div class="card-icon">📊</div>
         <h3>Meu Histórico</h3>
         <p>Consulte suas notas e desempenho nas avaliações</p>
         <a href="{% url 'historico_aluno' %}" class="btn btn-primary">Ver Histórico</a>
     </div>
 </div>
 
-<!-- Seção: Disciplinas Matriculadas -->
 <div class="section">
-    <h3>📚 Disciplinas Matriculadas</h3>
+    <h3>Disciplinas Matriculadas</h3>
     {% if disciplinas_cursando %}
     <div class="disciplinas-grid">
         {% for matricula in disciplinas_cursando %}
@@ -61,7 +54,7 @@
 
 <!-- Seção: Provas Realizadas -->
 <div class="section">
-    <h3>📝 Provas Realizadas</h3>
+    <h3>Provas Realizadas</h3>
     {% if provas_feitas %}
     <div class="provas-grid">
         {% for prova in provas_feitas %}
