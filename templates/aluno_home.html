@@ -3,7 +3,7 @@
 {% block content %}
 <div class="aluno-home-header">
     <div class="user-info">
-        <h1>👨‍🎓 Área do Aluno</h1>
+        <h1>Área do Aluno</h1>
         <div class="user-details">
             <h2>{{ aluno.nome }}</h2>
             <p>CPF: {{ aluno.cpf }} | Turma: {{ aluno.turma }} | Semestre: {{ aluno.semestre }}</p>
@@ -40,7 +40,7 @@
 
 <!-- Seção: Disciplinas Matriculadas -->
 <div class="section">
-    <h3>📚 Disciplinas Matriculadas</h3>
+    <h3>Disciplinas Matriculadas</h3>
     {% if disciplinas_cursando %}
     <div class="disciplinas-grid">
         {% for matricula in disciplinas_cursando %}
@@ -61,7 +61,7 @@
 
 <!-- Seção: Provas Realizadas -->
 <div class="section">
-    <h3>📝 Provas Realizadas</h3>
+    <h3>Provas Realizadas</h3>
     {% if provas_feitas %}
     <div class="provas-grid">
         {% for prova in provas_feitas %}

@@ -160,7 +160,7 @@ def lista_avaliacoes(request):
     avaliacoes = Avaliacao.objects.all()
     return render(request, 'lista_avaliacoes.html', {'avaliacoes': avaliacoes})
 
-# REALIZAR AVALIAÇÃO - MELHORADA
+
 def realizar_avaliacao(request, avaliacao_id):
     avaliacao = get_object_or_404(Avaliacao, pk=avaliacao_id)
     questoes_usadas = QuestaoUsada.objects.filter(avaliacao=avaliacao)
@@ -197,12 +197,9 @@ def realizar_avaliacao(request, avaliacao_id):
         for questao_usada in questoes_usadas:
             resposta = request.POST.get(f'resposta_{questao_usada.questao.cod}')
             if resposta:
-                # Para questoes objetivas, a nota será calculada depois
-                # Para questoes descritivas, nota inicial é 0 (professor corrige depois)
                 nota = 0
                 if questao_usada.questao.tipo == 'OBJETIVA':
-                    # Apenas armazenamos a resposta, a correção será automática
-                    nota = 0  # Será calculada na correção
+                    nota = 0  
                 
                 RespostaDada.objects.create(
                     aluno=aluno,
@@ -220,7 +217,6 @@ def realizar_avaliacao(request, avaliacao_id):
         'alunos': Aluno.objects.all()
     })
 
-# NOVA FUNCIONALIDADE: CORRIGIR PROVA
 def corrigir_prova(request, prova_id):
     prova = get_object_or_404(ProvaFeita, pk=prova_id)
     respostas = RespostaDada.objects.filter(aluno=prova.aluno, avaliacao=prova.avaliacao)
@@ -259,7 +255,6 @@ def corrigir_prova(request, prova_id):
         else:
             nota_final = 0
 
-        # marcar explicitamete como corrigida
         prova.nota_final = round(nota_final, 2)
         prova.corrigida = True
         prova.save()
@@ -281,7 +276,7 @@ def resultado_avaliacao(request, prova_id):
         'respostas': respostas
     })
 
-# RELATÓRIOS MELHORADOS
+
 def relatorio_aluno(request, aluno_cpf):
     aluno = get_object_or_404(Aluno, cpf=aluno_cpf)
     provas = ProvaFeita.objects.filter(aluno=aluno)
@@ -331,7 +326,6 @@ def relatorio_disciplina(request, disciplina_id):
         'dados_avaliacoes': dados_avaliacoes
     })
 
-# NOVO: RELATÓRIO GERAL COM ESTATÍSTICAS
 def relatorio_geral(request):
     # Estatísticas gerais
     total_alunos = Aluno.objects.count()
@@ -339,7 +333,6 @@ def relatorio_geral(request):
     total_disciplinas = Disciplina.objects.count()
     total_avaliacoes = Avaliacao.objects.count()
     
-    # Top alunos - CORRIGIDO: usando 'pk' em vez de 'id'
     top_alunos = ProvaFeita.objects.values(
         'aluno__nome', 'aluno__cpf'
     ).annotate(
@@ -347,7 +340,6 @@ def relatorio_geral(request):
         total_provas=Count('pk')
     ).order_by('-media')[:5]
     
-    # Disciplinas com melhor desempenho - CORRIGIDO: usando o campo correto
     disciplinas_desempenho = Avaliacao.objects.values(
         'disciplina__nome'
     ).annotate(
@@ -364,33 +356,27 @@ def relatorio_geral(request):
         'disciplinas_desempenho': disciplinas_desempenho
     })
 
-    # NOVA: Página inicial com seleção de role
 def home_role_selection(request):
     return render(request, 'home_role_selection.html')
 
-# NOVA: Visão do Aluno
 def aluno_dashboard(request):
     alunos = Aluno.objects.all()
     return render(request, 'aluno_dashboard.html', {'alunos': alunos})
 
-# NOVA: Visão do Professor  
 def professor_dashboard(request):
     professores = Professor.objects.all()
     return render(request, 'professor_dashboard.html', {'professores': professores})
 
-# NOVA: Entrar como aluno específico
 def entrar_como_aluno(request, aluno_cpf):
     request.session['aluno_cpf'] = aluno_cpf
     request.session['role'] = 'aluno'
     return redirect('aluno_home')
 
-# NOVA: Entrar como professor específico
 def entrar_como_professor(request, professor_cpf):
     request.session['professor_cpf'] = professor_cpf
     request.session['role'] = 'professor'
     return redirect('professor_home')
 
-# NOVA: Home do aluno (após login)
 def aluno_home(request):
     if request.session.get('role') != 'aluno':
         return redirect('home_role_selection')
@@ -423,7 +409,6 @@ def aluno_home(request):
         'avaliacoes_disponiveis': avaliacoes_disponiveis
     })
 
-# NOVA: Home do professor (após login)
 def professor_home(request):
     if request.session.get('role') != 'professor':
         return redirect('home_role_selection')
@@ -436,7 +421,6 @@ def professor_home(request):
     disciplinas = Disciplina.objects.filter(professor=professor)
     avaliacoes = Avaliacao.objects.filter(professor=professor)
     
-    # USANDO O NOVO CAMPO: provas não corrigidas
     provas_para_corrigir = ProvaFeita.objects.filter(
         avaliacao__professor=professor,
         corrigida=False  # ← FILTRO SIMPLES
@@ -449,12 +433,10 @@ def professor_home(request):
         'provas_feitas_sem_correcao': provas_para_corrigir
     })
 
-# NOVA: Logout
 def logout_view(request):
     request.session.flush()
     return redirect('home_role_selection')
 
-# NOVA: Gerenciar matrículas do aluno
 def gerenciar_matriculas(request):
     if request.session.get('role') != 'aluno':
         return redirect('home_role_selection')
@@ -501,7 +483,6 @@ def gerenciar_matriculas(request):
         'disciplinas_disponiveis': disciplinas_disponiveis
     })
 
-# NOVA: Ver provas disponíveis para o aluno
 def provas_disponiveis(request):
     if request.session.get('role') != 'aluno':
         return redirect('home_role_selection')
@@ -558,7 +539,6 @@ def historico_aluno(request):
         'melhor_nota': melhor_nota
     })
 
-# NOVA: Listar todas as provas para corrigir
 def provas_para_corrigir(request):
     if request.session.get('role') != 'professor':
         return redirect('home_role_selection')
@@ -568,7 +548,6 @@ def provas_para_corrigir(request):
     except Professor.DoesNotExist:
         return redirect('home_role_selection')
     
-    # USANDO O NOVO CAMPO
     provas_para_corrigir = ProvaFeita.objects.filter(
         avaliacao__professor=professor,
         corrigida=False
@@ -585,7 +564,6 @@ def provas_para_corrigir(request):
         'provas_corrigidas': provas_corrigidas
     })
 
-# NOVA: Detalhes de uma avaliação específica
 def detalhes_avaliacao(request, avaliacao_id):
     if request.session.get('role') != 'professor':
         return redirect('home_role_selection')
@@ -621,8 +599,6 @@ def detalhes_avaliacao(request, avaliacao_id):
         'media_avaliacao': media_avaliacao
     })
 
-    # NOVA: Lista de avaliações para professor
-    # NOVA: Lista de avaliações para professor
 def lista_avaliacoes_professor(request):
     if request.session.get('role') != 'professor':
         return redirect('home_role_selection')
@@ -665,7 +641,6 @@ from datetime import timedelta
 import json
 from django.http import JsonResponse
 
-# RELATÓRIO GERAL DO SISTEMA
 def relatorio_geral_completo(request):
     # Estatísticas básicas
     total_alunos = Aluno.objects.count()
@@ -875,9 +850,6 @@ def relatorio_disciplina_detalhado(request, disciplina_id):
                 'total_provas': provas_avaliacao.count(),
                 'taxa_aprovacao': (provas_avaliacao.filter(nota_final__gte=6).count() / provas_avaliacao.count() * 100)
             })
-    
-    # Questões mais difíceis (simplificado)
-    # Aqui precisaríamos de mais dados sobre respostas específicas
     
     context = {
         'disciplina': disciplina,
