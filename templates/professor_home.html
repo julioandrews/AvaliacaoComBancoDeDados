@@ -3,7 +3,7 @@
 {% block content %}
 <div class="professor-home-header">
     <div class="user-info">
-        <h1>👨‍🏫 Área do Professor</h1>
+        <h1>Área do Professor</h1>
         <div class="user-details">
             <h2>{{ professor.nome }}</h2>
             <p>CPF: {{ professor.cpf }} | Idade: {{ professor.idade }} anos</p>
@@ -54,7 +54,7 @@
 
 <!-- Seção: Disciplinas Ministradas -->
 <div class="section">
-    <h3>📚 Disciplinas Ministradas</h3>
+    <h3>Disciplinas Ministradas</h3>
     {% if disciplinas %}
     <div class="disciplinas-grid">
         {% for disciplina in disciplinas %}
@@ -77,7 +77,7 @@
 
 <!-- Seção: Avaliações Criadas -->
 <div class="section">
-    <h3>📋 Avaliações Criadas</h3>
+    <h3>Avaliações Criadas</h3>
     {% if avaliacoes %}
     <div class="avaliacoes-grid">
         {% for avaliacao in avaliacoes %}
@@ -103,7 +103,7 @@
 
 <!-- Seção: Provas para Corrigir -->
 <div class="section" id="provas-para-corrigir">
-    <h3>✏️ Provas para Corrigir</h3>
+    <h3>Provas para Corrigir</h3>
     {% with provas_para_corrigir=provas_feitas_sem_correcao %}
     {% if provas_para_corrigir %}
     <div class="provas-grid">
